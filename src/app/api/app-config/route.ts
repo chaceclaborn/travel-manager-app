@@ -5,6 +5,7 @@ import {
   LATEST_APP_VERSION,
   IOS_APP_STORE_URL,
 } from '@/lib/app-version';
+import { POLICY_NOTICE } from '@/lib/policy-notice';
 
 /**
  * Public app configuration for native clients (version-skew handling).
@@ -29,6 +30,7 @@ export async function GET(request: NextRequest) {
       minVersion: MIN_SUPPORTED_APP_VERSION,
       latestVersion: LATEST_APP_VERSION,
       iosStoreUrl: IOS_APP_STORE_URL,
+      policyNotice: POLICY_NOTICE,
     },
     {
       // Clients check on launch; a short shared cache keeps this cheap
