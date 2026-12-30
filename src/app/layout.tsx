@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { VisitCounter } from "@/components/travelmanager/VisitCounter";
 import { DeepLinkRouter } from "@/components/travelmanager/DeepLinkRouter";
 
 const geistSans = Geist({
@@ -73,6 +74,8 @@ export default function RootLayout({
             so the handler has to outlive the route group. */}
         <DeepLinkRouter />
         {children}
+        {/* The website only: the iOS app is a static export (see next.config.ts). */}
+        {process.env.NEXT_STATIC_EXPORT !== "1" && <VisitCounter />}
       </body>
     </html>
   );

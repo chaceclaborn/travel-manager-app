@@ -50,11 +50,13 @@ const sections: Section[] = [
       'Account information: your email address (required for sign-in) and, optionally, your name and profile photo.',
       'Username: a unique @handle, auto-generated from your email and editable at any time. It lets other users find and add you as a friend. See “Friends & Connections” below for how it is shared and how to stay out of search.',
       'Home location: if you enter a home city, we geocode it to latitude and longitude so the map view can center on it. This is never pulled from your device’s GPS — you type it in manually.',
-      'Your business data: the trips, clients, vendors, bookings, meetings, itinerary items, expenses, checklists, and notes that you create in the app. This data is yours. We treat it as confidential and process it only to provide the service you’re paying for (or using free during beta).',
+      'Your business data: the trips, clients, vendors, bookings, meetings, itinerary items, expenses, checklists, and notes that you create in the app. This data is yours. We treat it as confidential and process it only to provide the service you’re paying for (or using free during beta), apart from counting how many trips and bookings are added (see “Totals”).',
       'Attachments: any files you upload (receipts, booking confirmations, etc.).',
       'Push notification tokens: if you enable notifications, we store an Apple Push Notification Service (APNs) token so we can send you the alerts you requested.',
       'Usage analytics: we log in-app clicks and page visits to understand which features are used and to fix bugs. This is first-party only, linked to your account, and never sold or shared with advertisers. You can turn it off at any time from Settings → Privacy.',
-      'Audit log: sign-in, sign-out, data export, and account deletion events are logged with IP address and user agent for security.',
+      'Visit counts (website only): our host, Vercel, counts page views without cookies. A count includes the type of device and browser and the approximate location of the visit, but not your account, the page address, or anything you enter. If you turn off usage analytics in Settings, your website visits are not counted either. That setting is saved on each device.',
+      'Totals: we count how many accounts are active or new, and how many trips and bookings are added, to see how the app is doing. These totals come from information we already store, including the record of sign-ins and daily visits. They are numbers only and do not identify anyone. Turning off usage analytics does not remove your account from these totals.',
+      'Audit log: sign-in, daily visit, sign-out, data export, and account deletion events are logged with IP address and user agent for security. We also use the sign-in and daily visit events to count active accounts (see “Totals”).',
     ],
   },
   {
@@ -109,7 +111,7 @@ const sections: Section[] = [
     ],
     items: [
       'Supabase — database and authentication provider (processor).',
-      'Vercel — web hosting (processor).',
+      'Vercel — web hosting and visit counts (processor).',
       'Apple Push Notification Service — push delivery, if you enable it.',
       'Open-Meteo — weather forecasts. We send only the latitude and longitude of the trip destination. No user identity is transmitted.',
       'OpenStreetMap Nominatim — place search / geocoding. We send the place text you type when searching for a destination or address.',
@@ -157,7 +159,7 @@ export default function PrivacyPolicyPage() {
   return (
     <main className="min-h-screen bg-tm-app text-tm-body">
       <div className="mx-auto max-w-3xl px-4 pb-8 sm:px-6">
-        <TMDocHeader title="Privacy Policy" subtitle="Effective date: July 5, 2026" />
+        <TMDocHeader title="Privacy Policy" subtitle="Effective date: [SET BEFORE MERGE, after the 14-day notice]" />
 
         <div className="mb-6 rounded-xl bg-white p-6 shadow-sm">
           <p className="text-sm leading-relaxed text-slate-600">
