@@ -120,8 +120,9 @@ point of a client-facing share. Revisit as an opt-in per share (§3.3).
    one-time download in ~/Downloads). 2 minutes, catastrophic if lost.
    Do the same for the ASC key. Calendar the Apple client-secret 6-month
    rotation (~Jan 2027) when web Apple sign-in ships.
-3. **Fix `DB_PASSWORD` in Vercel Preview env** — every PR preview 500s
-   until this is set.
+3. **Give previews their own database.** They build without `DB_PASSWORD`, but
+   signed-in pages fail. Never set the production password for Preview: the
+   build would run a pull request's migrations against production.
 4. **Upgrade Supabase to Pro (~$25/mo) before telling anyone about the app**
    — free-tier auto-pause means "the app is down" for any real user, and
    the project becomes non-resumable past the pause window.
