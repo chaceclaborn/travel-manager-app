@@ -21,7 +21,10 @@ export const POLICY_NOTICE_MIN_DAYS = 14;
  * null = nothing announced, nothing shown. Set both dates on the day the email
  * goes out, never before. The change itself must not ship before effectiveOn.
  */
-export const POLICY_NOTICE: PolicyNotice | null = null;
+export const POLICY_NOTICE: PolicyNotice | null = {
+  announcedOn: 'SET ON THE DAY THE EMAIL GOES OUT',
+  effectiveOn: 'SET TO 15 DAYS LATER',
+};
 
 export type PolicyNoticePhase = 'none' | 'upcoming' | 'in-effect';
 
