@@ -86,6 +86,9 @@ const nextConfig: NextConfig = {
     ? {
         output: 'export' as const,
         trailingSlash: true,
+        // build-mobile.mjs moves the API routes aside while it builds, and the
+        // route tests import them, so tests stay out of this type check.
+        typescript: { tsconfigPath: 'tsconfig.mobile.json' },
       }
     : {}),
   // `headers()` only runs in the Next.js server. Static export has no server,
