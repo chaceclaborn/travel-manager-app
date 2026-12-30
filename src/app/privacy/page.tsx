@@ -159,7 +159,7 @@ export default function PrivacyPolicyPage() {
   return (
     <main className="min-h-screen bg-tm-app text-tm-body">
       <div className="mx-auto max-w-3xl px-4 pb-8 sm:px-6">
-        <TMDocHeader title="Privacy Policy" subtitle="Effective date: December 30, 2026" />
+        <TMDocHeader title="Privacy Policy" subtitle="Effective date: [SET BEFORE MERGE, after the 14-day notice]" />
 
         <div className="mb-6 rounded-xl bg-white p-6 shadow-sm">
           <p className="text-sm leading-relaxed text-slate-600">
