@@ -7,7 +7,7 @@ import { detectRageClick, type ClickPoint } from '@/lib/analytics/rage-click';
 // stored per-device in localStorage and checked before any event is recorded.
 export const ANALYTICS_OPTOUT_KEY = 'tm-analytics-optout';
 
-function analyticsOptedOut(): boolean {
+export function analyticsOptedOut(): boolean {
   try {
     return localStorage.getItem(ANALYTICS_OPTOUT_KEY) === '1';
   } catch {

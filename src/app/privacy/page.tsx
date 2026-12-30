@@ -53,6 +53,7 @@ const sections: Section[] = [
       'Attachments: any files you upload (receipts, booking confirmations, etc.).',
       'Push notification tokens: if you enable notifications, we store an Apple Push Notification Service (APNs) token so we can send you the alerts you requested.',
       'Usage analytics: we log in-app clicks and page visits to understand which features are used and to fix bugs. This is first-party only, linked to your account, and never sold or shared with advertisers. You can turn it off at any time from Settings → Privacy.',
+      'Visit counts (website only): our host, Vercel, counts page views without cookies. A count includes the type of device and browser and the approximate location of the visit, but not your account, the page address, or anything you enter. Turning off usage analytics turns this off too.',
       'Audit log: sign-in, sign-out, data export, and account deletion events are logged with IP address and user agent for security.',
     ],
   },
@@ -108,7 +109,7 @@ const sections: Section[] = [
     ],
     items: [
       'Supabase — database and authentication provider (processor).',
-      'Vercel — web hosting (processor).',
+      'Vercel — web hosting and visit counts (processor).',
       'Apple Push Notification Service — push delivery, if you enable it.',
       'Open-Meteo — weather forecasts. We send only the latitude and longitude of the trip destination. No user identity is transmitted.',
       'OpenStreetMap Nominatim — place search / geocoding. We send the place text you type when searching for a destination or address.',
@@ -156,7 +157,7 @@ export default function PrivacyPolicyPage() {
   return (
     <main className="min-h-screen bg-tm-app text-tm-body">
       <div className="mx-auto max-w-3xl px-4 pb-8 sm:px-6">
-        <TMDocHeader title="Privacy Policy" subtitle="Effective date: July 5, 2026" />
+        <TMDocHeader title="Privacy Policy" subtitle="Effective date: December 30, 2026" />
 
         <div className="mb-6 rounded-xl bg-white p-6 shadow-sm">
           <p className="text-sm leading-relaxed text-slate-600">
