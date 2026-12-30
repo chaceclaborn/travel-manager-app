@@ -49,6 +49,8 @@ interface ItineraryTimelineProps {
   tripEndDate?: string | null;
   vendors?: Array<{ id: string; name: string; category?: string }>;
   clients?: Array<{ id: string; name: string; company?: string | null }>;
+  /** Mount with the add form open. */
+  startOpen?: boolean;
 }
 
 function formatShortDate(date: string) {
@@ -103,9 +105,9 @@ const emptyForm = {
   clientId: '',
 };
 
-export function ItineraryTimeline({ items, tripId, onRefresh, tripStartDate, tripEndDate, vendors = [], clients = [] }: ItineraryTimelineProps) {
+export function ItineraryTimeline({ items, tripId, onRefresh, tripStartDate, tripEndDate, vendors = [], clients = [], startOpen = false }: ItineraryTimelineProps) {
   const { showToast } = useTMToast();
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(startOpen);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [timeError, setTimeError] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -114,7 +116,10 @@ export function ItineraryTimeline({ items, tripId, onRefresh, tripStartDate, tri
   const [isEditSubmitting, setIsEditSubmitting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [form, setForm] = useState({ ...emptyForm });
+  const [form, setForm] = useState(() => ({
+    ...emptyForm,
+    date: startOpen ? getDefaultDate(tripStartDate, tripEndDate) : '',
+  }));
 
   // Drag-and-drop state. `localItems` is an optimistic override of the props
   // `items` array — set as soon as a drop happens so the UI reorders before
@@ -342,7 +347,7 @@ export function ItineraryTimeline({ items, tripId, onRefresh, tripStartDate, tri
       <>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1">
-            <Label htmlFor={`${prefix}-title`}>Title *</Label>
+            <Label htmlFor={`${prefix}-title`}>What are you doing? *</Label>
             <Input
               id={`${prefix}-title`}
               value={formData.title}
@@ -351,7 +356,7 @@ export function ItineraryTimeline({ items, tripId, onRefresh, tripStartDate, tri
             />
           </div>
           <div className="space-y-1">
-            <Label>Event Dates * <span className="text-xs text-slate-400">(click twice for multi-day)</span></Label>
+            <Label>Day *</Label>
             <DateRangePicker
               startDate={formData.date}
               endDate={formData.endDate}
@@ -478,7 +483,7 @@ export function ItineraryTimeline({ items, tripId, onRefresh, tripStartDate, tri
           className="tm-btn tm-btn-primary"
         >
           <Plus className="mr-1 size-4" />
-          Add Item
+          Add plan
         </Button>
       </div>
 
@@ -489,7 +494,7 @@ export function ItineraryTimeline({ items, tripId, onRefresh, tripStartDate, tri
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             onSubmit={handleAdd}
-            className="space-y-3 rounded-lg border bg-slate-50 p-4"
+            className="space-y-3 rounded-[18px] border border-white bg-white/60 p-4"
           >
             {renderFormFields(form, setForm, timeError, 'itin')}
             <div className="flex gap-2">
@@ -506,7 +511,7 @@ export function ItineraryTimeline({ items, tripId, onRefresh, tripStartDate, tri
 
       {grouped.length === 0 ? (
         <div className="flex flex-col items-center py-12 text-center">
-          <p className="text-sm text-slate-400">No itinerary items yet</p>
+          <p className="text-sm text-slate-400">Nothing planned yet</p>
           <Button
             size="sm"
             variant="outline"
@@ -514,7 +519,7 @@ export function ItineraryTimeline({ items, tripId, onRefresh, tripStartDate, tri
             onClick={handleOpenForm}
           >
             <Plus className="mr-1 size-4" />
-            Add Your First Item
+            Add your first plan
           </Button>
         </div>
       ) : (
@@ -562,7 +567,7 @@ export function ItineraryTimeline({ items, tripId, onRefresh, tripStartDate, tri
                       onDragLeave={() => handleDragLeave(item.id)}
                       onDrop={(e) => handleDrop(e, item.id, date, dateItems)}
                       onDragEnd={handleDragEnd}
-                      className={`group relative rounded-lg bg-white p-3 shadow-sm transition-colors ${
+                      className={`group relative rounded-[16px] bg-white/75 p-3.5 shadow-tm-card transition-colors ${
                         isEditing ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
                       } ${isDragOver ? 'border-t-2 border-amber-500' : 'border-t-2 border-transparent'}`}
                     >

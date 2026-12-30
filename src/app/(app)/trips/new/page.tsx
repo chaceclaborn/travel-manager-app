@@ -63,7 +63,7 @@ function NewTripPageContent() {
         );
       }
 
-      showToast('Trip created successfully');
+      showToast('Trip created');
       router.push(detailHref('trips', trip.id));
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to create trip', 'error');
@@ -77,9 +77,9 @@ function NewTripPageContent() {
       <TMBackRow href="/trips" section="Trips" />
       <div className="space-y-5 pt-4 md:pt-6">
 
-      <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-tm-ink">New Trip</h1>
+      <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-tm-ink">Where to next?</h1>
 
-      <div className="rounded-xl bg-white p-4 sm:p-6 shadow-sm">
+      <div className="tm-card p-4 sm:p-6">
         <TripForm onSubmit={handleSubmit} isLoading={isLoading} initialData={prefillStartDate ? { startDate: prefillStartDate } : undefined} />
       </div>
       </div>

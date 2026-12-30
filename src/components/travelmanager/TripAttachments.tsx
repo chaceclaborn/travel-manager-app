@@ -173,7 +173,7 @@ export function TripAttachments({ tripId, onRefresh }: TripAttachmentsProps) {
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
         onClick={() => fileInputRef.current?.click()}
-        className={`cursor-pointer rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
+        className={`cursor-pointer rounded-[18px] border-2 border-dashed p-6 text-center transition-colors ${
           dragOver ? 'border-amber-400 bg-amber-50' : 'border-slate-200 hover:border-amber-300 hover:bg-amber-50/50'
         }`}
       >
@@ -253,7 +253,7 @@ export function TripAttachments({ tripId, onRefresh }: TripAttachmentsProps) {
           {attachments.map((attachment) => (
             <div
               key={attachment.id}
-              className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50 px-4 py-3 transition-colors hover:bg-slate-100/80"
+              className="flex items-center gap-3 rounded-[16px] border border-white bg-white/70 px-4 py-3 transition-colors hover:bg-slate-100/80"
             >
               {getFileIcon(attachment.mimeType)}
               <div className="min-w-0 flex-1">

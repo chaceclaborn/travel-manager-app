@@ -272,7 +272,7 @@ export function TripExpenses({ tripId, tripStartDate, tripEndDate }: TripExpense
       </div>
 
       {/* Total + Budget Bar */}
-      <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
+      <div className="rounded-[18px] border border-white bg-white/60 p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="flex size-8 items-center justify-center rounded-full bg-amber-100 ring-2 ring-amber-200/60">
@@ -313,7 +313,7 @@ export function TripExpenses({ tripId, tripStartDate, tripEndDate }: TripExpense
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: 'easeInOut' }}
             onSubmit={handleSubmit}
-            className="overflow-hidden rounded-lg border border-amber-200 bg-amber-50/50 p-4"
+            className="overflow-hidden rounded-[18px] border border-white bg-white/60 p-4"
           >
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
@@ -325,7 +325,7 @@ export function TripExpenses({ tripId, tripStartDate, tripEndDate }: TripExpense
                   value={formAmount}
                   onChange={(e) => setFormAmount(e.target.value)}
                   placeholder="0.00"
-                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                  className="w-full rounded-[14px] border border-slate-200 bg-white px-3 py-2 text-sm focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
                   required
                 />
               </div>
@@ -359,7 +359,7 @@ export function TripExpenses({ tripId, tripStartDate, tripEndDate }: TripExpense
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
                   placeholder="e.g. Uber to airport"
-                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                  className="w-full rounded-[14px] border border-slate-200 bg-white px-3 py-2 text-sm focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
                 />
               </div>
             </div>
@@ -404,7 +404,7 @@ export function TripExpenses({ tripId, tripStartDate, tripEndDate }: TripExpense
         </motion.div>
       ) : expenses.length === 0 ? (
         <div className="flex flex-col items-center py-8 text-center">
-          <Receipt className="mb-2 size-8 text-slate-300" />
+          <Receipt className="mb-2 size-8 text-tm-ghost" />
           <p className="text-sm text-slate-400">No expenses yet</p>
           <p className="mt-1 text-xs text-slate-400">Track your spending by adding expenses</p>
         </div>
@@ -419,7 +419,7 @@ export function TripExpenses({ tripId, tripStartDate, tripEndDate }: TripExpense
                 variants={listItemVariants}
                 initial="hidden"
                 animate="visible"
-                className="group flex items-center gap-3 rounded-lg border border-slate-100 bg-white px-4 py-3 transition-all duration-200 hover:border-slate-200 hover:bg-slate-50 hover:shadow-sm"
+                className="group flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[18px] border border-white bg-white/70 px-4 py-3 shadow-tm-card sm:flex-nowrap"
               >
                 <div className={`flex size-9 shrink-0 items-center justify-center rounded-full ring-2 ${colors.icon}`}>
                   {categoryIcons[expense.category] || categoryIcons.OTHER}
@@ -430,17 +430,18 @@ export function TripExpenses({ tripId, tripStartDate, tripEndDate }: TripExpense
                   </p>
                   <p className="text-xs text-slate-400">{formatDate(expense.date)}</p>
                 </div>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${colors.badge}`}>
+                <span className={`hidden shrink-0 rounded-full px-2 py-0.5 text-xs font-medium sm:inline ${colors.badge}`}>
                   {categoryLabels[expense.category] || expense.category}
                 </span>
                 <span className="shrink-0 text-sm font-semibold text-slate-800">
                   ${expense.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="-mr-2 flex w-full shrink-0 items-center justify-end gap-1 sm:w-auto">
                   <button
                     onClick={() => startEdit(expense)}
-                    className="cursor-pointer rounded-md p-1.5 text-slate-300 transition-all duration-200 hover:bg-amber-50 hover:text-amber-500 group-hover:text-slate-400"
+                    className="cursor-pointer rounded-full p-2.5 sm:p-1.5 text-tm-ghost transition-all duration-200 hover:bg-amber-50 hover:text-amber-500 group-hover:text-slate-400"
                     title="Edit expense"
+                    aria-label="Edit expense"
                   >
                     <Pencil className="size-4" />
                   </button>
@@ -450,19 +451,21 @@ export function TripExpenses({ tripId, tripStartDate, tripEndDate }: TripExpense
                       receiptInputRef.current?.click();
                     }}
                     disabled={uploadingReceipt === expense.id}
-                    className={`cursor-pointer rounded-md p-1.5 transition-all duration-200 ${
+                    className={`cursor-pointer rounded-full p-2.5 sm:p-1.5 transition-all duration-200 ${
                       expense.receiptPath
                         ? 'text-amber-500 hover:bg-amber-100 hover:text-amber-600'
-                        : 'text-slate-300 hover:bg-amber-50 hover:text-amber-500 group-hover:text-slate-400'
+                        : 'text-tm-ghost hover:bg-amber-50 hover:text-amber-500 group-hover:text-slate-400'
                     }`}
                     title={expense.receiptPath ? 'Replace receipt' : 'Upload receipt'}
+                    aria-label={expense.receiptPath ? 'Replace receipt' : 'Upload receipt'}
                   >
                     <Upload className="size-4" />
                   </button>
                   <button
                     onClick={() => setDeleteTarget(expense.id)}
-                    className="cursor-pointer rounded-md p-1.5 text-slate-300 transition-all duration-200 hover:bg-red-50 hover:text-red-500 group-hover:text-slate-400"
+                    className="cursor-pointer rounded-full p-2.5 sm:p-1.5 text-tm-ghost transition-all duration-200 hover:bg-red-50 hover:text-red-500 group-hover:text-slate-400"
                     title="Delete"
+                    aria-label="Delete expense"
                   >
                     <Trash2 className="size-4" />
                   </button>

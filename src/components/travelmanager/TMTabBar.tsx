@@ -14,10 +14,9 @@ import { useNavPreferences } from '@/lib/travelmanager/useNavPreferences';
  * reachable under More, so the choice only changes what is one tap away, never
  * what exists.
  *
- * Bottom padding is `max(8px, safe-area-inset-bottom)` — NOT a fixed value plus
- * the inset. The design's "30px" was itself standing in for the home-indicator
- * inset, so adding the real inset on top double-counted it and made the bar
- * ~134px tall on a Dynamic Island phone.
+ * A floating glass pill. It sits `max(12px, safe-area-inset-bottom)` off the
+ * bottom edge, NOT a fixed value plus the inset, which would double-count the
+ * home indicator. Screens reserve its height through `--tm-tabbar-space`.
  */
 export function TMTabBar() {
   const pathname = usePathname();
@@ -45,8 +44,8 @@ export function TMTabBar() {
 
   return (
     <nav
-      className="tm-tabbar-dark fixed inset-x-0 bottom-0 z-40 flex md:hidden"
-      style={{ padding: '6px 8px max(8px, var(--safe-area-bottom))' }}
+      className="glass fixed inset-x-3 z-40 flex h-[60px] rounded-full p-[5px] md:hidden"
+      style={{ bottom: 'max(12px, var(--safe-area-bottom))' }}
       aria-label="Primary"
     >
       {tabs.map(({ href, label, icon: Icon, active }) => (
@@ -54,14 +53,16 @@ export function TMTabBar() {
           key={href}
           href={href}
           aria-current={active ? 'page' : undefined}
-          className="flex min-h-[48px] flex-1 flex-col items-center justify-center gap-[3px] rounded-[10px]"
+          className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-[2px] rounded-full ${
+            active ? 'bg-tm-ink/[0.08]' : ''
+          }`}
         >
           <Icon
-            className={`size-5 ${active ? 'text-tm-accent-hover' : 'text-tm-nav-icon'}`}
+            className={`size-5 ${active ? 'text-tm-accent-text' : 'text-tm-muted'}`}
             strokeWidth={active ? 2.2 : 2}
             aria-hidden="true"
           />
-          <span className={`text-[10px] ${active ? 'font-semibold text-white' : 'font-medium text-tm-nav-text'}`}>
+          <span className={`text-[10px] ${active ? 'font-semibold text-tm-ink' : 'font-medium text-tm-muted'}`}>
             {label}
           </span>
         </Link>

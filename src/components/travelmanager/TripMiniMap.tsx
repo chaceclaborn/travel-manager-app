@@ -131,7 +131,7 @@ export function TripMiniMap({
   }
 
   return (
-    <div className="h-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow duration-300 hover:shadow-md">
+    <div className="h-full overflow-hidden tm-card">
       <div className="flex items-center justify-between px-6 pt-5 pb-3">
         <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-600">
           {stops.length > 1 ? 'Route' : 'Location'}

@@ -197,7 +197,7 @@ export function TripJournal({ tripId }: TripJournalProps) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             onSubmit={handleAdd}
-            className="space-y-3 overflow-hidden rounded-lg border border-amber-200 bg-amber-50/50 p-4"
+            className="space-y-3 overflow-hidden rounded-[18px] border border-white bg-white/60 p-4"
           >
             <div className="space-y-1">
               <Label>Date *</Label>
@@ -275,7 +275,7 @@ export function TripJournal({ tripId }: TripJournalProps) {
                       initial="hidden"
                       animate="visible"
                       layout
-                      className="rounded-lg border border-slate-100 bg-white p-4 shadow-sm transition-all duration-200 hover:border-slate-200 hover:shadow-md"
+                      className="rounded-[18px] border border-white bg-white/70 p-4 shadow-tm-card transition-all duration-200 hover:border-slate-200 hover:shadow-md"
                     >
                       <AnimatePresence mode="wait" initial={false}>
                         {editingId === note.id ? (

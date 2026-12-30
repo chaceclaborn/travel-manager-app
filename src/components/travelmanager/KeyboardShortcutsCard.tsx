@@ -54,7 +54,7 @@ export function KeyboardShortcutsCard() {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl border border-[#eef2f6] bg-white p-[22px] shadow-card"
+      className="tm-card p-[22px]"
     >
       <div className="flex items-center justify-between gap-2 mb-1">
         <div className="flex items-center gap-2">

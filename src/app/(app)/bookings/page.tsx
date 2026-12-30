@@ -1355,7 +1355,7 @@ export default function BookingsPage() {
       </div>
 
       {selectMode && selectedIds.size > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 md:left-64 z-40 bg-white border-t shadow-lg p-3 flex flex-wrap items-center gap-3">
+        <div className="tm-tabbar fixed bottom-0 left-0 right-0 z-[60] flex flex-wrap items-center gap-3 p-3 md:left-[248px]">
           <span className="font-semibold text-sm text-slate-700">{selectedIds.size} selected</span>
           <Button variant="outline" size="sm" onClick={() => setSelectedIds(new Set())}>
             Clear

@@ -123,7 +123,7 @@ export default function AdminPage() {
           {[1, 2, 3, 4, 5].map((i) => (
             <div
               key={i}
-              className="rounded-xl bg-white border border-slate-100 p-5 space-y-3"
+              className="tm-card p-5 space-y-3"
             >
               <div className="h-4 w-20 rounded bg-slate-100 animate-pulse" />
               <div className="h-7 w-28 rounded bg-slate-100 animate-pulse" />
@@ -157,7 +157,7 @@ export default function AdminPage() {
       <TMPageShell width={1120}>
       <div className="space-y-6 pt-6">
         <h1 className="text-2xl font-bold text-slate-800">Admin Dashboard</h1>
-        <div className="rounded-xl bg-white border border-slate-100 p-8 text-center">
+        <div className="tm-card p-8 text-center">
           <p className="text-slate-500">Failed to load admin analytics.</p>
         </div>
       </div>
@@ -251,7 +251,7 @@ export default function AdminPage() {
               duration: 0.4,
               ease: [0.25, 0.46, 0.45, 0.94],
             }}
-            className="rounded-xl bg-white border border-slate-100 p-5 shadow-sm"
+            className="tm-card p-5"
           >
             <div className="flex items-center gap-3">
               <div
@@ -277,7 +277,7 @@ export default function AdminPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.2 }}
-          className="rounded-xl bg-white border border-slate-100 p-5 shadow-sm"
+          className="tm-card p-5"
         >
           <h2 className="text-sm font-semibold text-slate-700 mb-4">
             Unique Visitors per Day (Last 30 Days)
@@ -345,7 +345,7 @@ export default function AdminPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.3 }}
-          className="rounded-xl bg-white border border-slate-100 p-5 shadow-sm"
+          className="tm-card p-5"
         >
           <h2 className="text-sm font-semibold text-slate-700 mb-4">
             Trip Status Breakdown
@@ -418,7 +418,7 @@ export default function AdminPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, delay: 0.35 }}
-        className="rounded-xl bg-white border border-slate-100 p-5 shadow-sm"
+        className="tm-card p-5"
       >
         <h2 className="text-sm font-semibold text-slate-700 mb-4">
           Storage & Data Usage

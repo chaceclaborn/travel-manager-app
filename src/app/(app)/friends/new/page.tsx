@@ -55,7 +55,7 @@ export default function NewFriendPage() {
 
       <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-tm-ink">New Friend</h1>
 
-      <div className="rounded-xl bg-white p-4 sm:p-6 shadow-sm max-w-xl">
+      <div className="tm-card p-4 sm:p-6 max-w-xl">
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-1.5">
             <Label htmlFor="name">Name *</Label>

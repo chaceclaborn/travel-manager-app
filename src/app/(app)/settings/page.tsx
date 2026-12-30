@@ -902,7 +902,7 @@ export default function SettingsPage() {
       </motion.div>
 
       {/* Danger Zone */}
-      <motion.div variants={item} className="rounded-2xl bg-white p-[22px] shadow-card border border-red-200">
+      <motion.div variants={item} className="tm-card p-[22px] !border-red-200">
         <div className="flex items-center gap-2 mb-4">
           <Trash2 className="size-[18px] text-red-600" />
           <h2 className="text-base font-semibold text-red-600">Danger Zone</h2>

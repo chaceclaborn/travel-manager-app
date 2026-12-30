@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const sanitized = sanitizeObject(body, ['title', 'destination', 'startDate', 'endDate', 'status', 'tripType', 'notes', 'budget', 'transportMode', 'departureAirportCode', 'departureAirportName', 'departureAirportLat', 'departureAirportLng', 'arrivalAirportCode', 'arrivalAirportName', 'arrivalAirportLat', 'arrivalAirportLng']);
-    const { title, destination, startDate, endDate, status, budget, transportMode, departureAirportCode, departureAirportLat, departureAirportLng, arrivalAirportCode, arrivalAirportLat, arrivalAirportLng } = sanitized;
+    const { title, destination, startDate, endDate, status, budget, transportMode, departureAirportLat, departureAirportLng, arrivalAirportLat, arrivalAirportLng } = sanitized;
 
     if (!title || typeof title !== 'string') {
       return NextResponse.json({ error: 'Title is required' }, { status: 400 });
@@ -64,10 +64,6 @@ export async function POST(request: NextRequest) {
 
     if (status !== 'DRAFT' && (!destination || !startDate || !endDate)) {
       return NextResponse.json({ error: 'Destination, start date, and end date are required for non-draft trips' }, { status: 400 });
-    }
-
-    if (status !== 'DRAFT' && transportMode === 'FLIGHT' && (!departureAirportCode || !arrivalAirportCode)) {
-      return NextResponse.json({ error: 'Departure and arrival airports are required for flight trips' }, { status: 400 });
     }
 
     if ((departureAirportLat !== undefined && departureAirportLat !== null && typeof departureAirportLat !== 'number') ||

@@ -102,7 +102,7 @@ export function TripWeatherWidget({
   // Empty state — no coordinates.
   if (!hasCoords) {
     return (
-      <div className="h-full rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50 to-indigo-50 p-6 shadow-sm">
+      <div className="h-full tm-card p-6 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-semibold uppercase tracking-wider text-sky-700">
             Weather
@@ -124,7 +124,7 @@ export function TripWeatherWidget({
   // Loading state.
   if (loading && !data) {
     return (
-      <div className="h-full rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50 to-indigo-50 p-6 shadow-sm">
+      <div className="h-full tm-card p-6 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-semibold uppercase tracking-wider text-sky-700">
             Weather
@@ -154,7 +154,7 @@ export function TripWeatherWidget({
   // Error state.
   if (error && !data) {
     return (
-      <div className="h-full rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50 to-indigo-50 p-6 shadow-sm">
+      <div className="h-full tm-card p-6 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-semibold uppercase tracking-wider text-sky-700">
             Weather
@@ -191,7 +191,7 @@ export function TripWeatherWidget({
   }));
 
   return (
-    <div className="h-full rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50 to-indigo-50 p-4 shadow-sm md:p-6">
+    <div className="h-full tm-card p-4 shadow-sm md:p-6">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-sm font-semibold uppercase tracking-wider text-sky-700">
           Weather

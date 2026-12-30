@@ -43,7 +43,7 @@ export function NotificationsSettingCard() {
   }
 
   return (
-    <motion.div variants={item} className="rounded-2xl border border-[#eef2f6] bg-white p-[22px] shadow-card">
+    <motion.div variants={item} className="tm-card p-[22px]">
       <div className="flex items-center gap-2 mb-4">
         <Bell className="size-[18px] text-amber-600" />
         <h2 className="text-base font-semibold text-slate-900">Notifications</h2>

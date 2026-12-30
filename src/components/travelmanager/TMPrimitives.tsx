@@ -38,7 +38,7 @@ export function TMCodeTile({
         height: size,
         borderRadius: size >= 44 ? 12 : 10,
         fontSize: size >= 44 ? 14 : size >= 36 ? 12 : 11,
-        background: highlight ? '#0F172A' : '#F1F4F8',
+        background: highlight ? '#0F172A' : 'rgba(71,96,143,0.1)',
         color: highlight ? '#FBBF24' : '#475569',
       }}
       aria-hidden="true"
@@ -82,7 +82,7 @@ export function TMAvatar({
 export function TMLetterTile({
   label,
   size = 38,
-  bg = '#F1F4F8',
+  bg = 'rgba(71,96,143,0.1)',
   fg = '#475569',
 }: {
   label: string;
@@ -158,7 +158,7 @@ export function TMDateTile({
         width: size,
         height: size,
         borderRadius: 9,
-        background: imminent ? '#0F172A' : '#F7F8FA',
+        background: imminent ? '#0F172A' : 'rgba(255,255,255,0.75)',
         boxShadow: imminent ? undefined : 'inset 0 0 0 1px #EEF1F5',
       }}
       aria-hidden="true"
@@ -200,7 +200,7 @@ export function TMChip({
   className?: string;
 }) {
   const tones: Record<string, React.CSSProperties> = {
-    neutral: { background: '#F1F4F8', color: '#475569' },
+    neutral: { background: 'rgba(71,96,143,0.1)', color: '#475569' },
     outline: { background: '#FBFCFD', color: '#64748B', boxShadow: 'inset 0 0 0 1px #EEF1F5' },
     accent: { background: '#FEF6E7', color: '#B45309', boxShadow: 'inset 0 0 0 1px #FDE9C8' },
     success: { background: '#ECFDF5', color: '#047857', boxShadow: 'inset 0 0 0 1px #A7F3D0' },
@@ -223,7 +223,7 @@ export function TMMonoChip({ children, className = '' }: { children: React.React
   return (
     <span
       className={`inline-flex items-center rounded-md px-2 py-1 font-mono text-[11px] font-semibold tracking-[0.06em] text-tm-body ${className}`}
-      style={{ background: '#F7F8FA', boxShadow: 'inset 0 0 0 1px #EEF1F5' }}
+      style={{ background: 'rgba(255,255,255,0.75)', boxShadow: 'inset 0 0 0 1px #EEF1F5' }}
     >
       {children}
     </span>

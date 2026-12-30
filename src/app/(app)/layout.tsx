@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { Search, ChevronRight, Bell } from 'lucide-react';
+import { Search, ChevronRight } from 'lucide-react';
 import { TMSidebar } from '@/components/travelmanager/TMSidebar';
 import { TMTabBar } from '@/components/travelmanager/TMTabBar';
 import { TMToastProvider } from '@/components/travelmanager/TMToast';
@@ -191,7 +191,7 @@ export default function TravelManagerLayout({
   // Loading state
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50" role="status" aria-label="Loading application">
+      <div className="flex min-h-screen items-center justify-center " role="status" aria-label="Loading application">
         <div className="size-8 animate-spin rounded-full border-4 border-amber-500/30 border-t-amber-500" aria-hidden="true" />
         <span className="sr-only">Loading...</span>
       </div>
@@ -208,7 +208,7 @@ export default function TravelManagerLayout({
       <style>{`
         /* Force light theme for Travel Manager regardless of dark mode */
         body, body .dark, :root {
-          --background: #F7F8FA !important;
+          --background: #FFFFFF !important;
           --foreground: #334155 !important;
           --card: #FFFFFF !important;
           --card-foreground: #1E293B !important;
@@ -216,9 +216,9 @@ export default function TravelManagerLayout({
           --popover-foreground: #1E293B !important;
           --primary: #F59E0B !important;
           --primary-foreground: #FFFFFF !important;
-          --muted: #F1F4F8 !important;
-          --muted-foreground: #64748B !important;
-          --accent: #F1F4F8 !important;
+          --muted: #EDF1F8 !important;
+          --muted-foreground: #566379 !important;
+          --accent: #EDF1F8 !important;
           --accent-foreground: #0F172A !important;
           --border: #E9EDF2 !important;
           --input: #E4E8EE !important;
@@ -226,17 +226,17 @@ export default function TravelManagerLayout({
           color-scheme: light !important;
         }
         body {
-          background-color: #F7F8FA !important;
+          background-color: var(--color-tm-app) !important;
           color: #334155 !important;
         }
         /* Ensure inputs have solid white backgrounds for readability */
         input, textarea, select, [data-slot="select-trigger"] {
           background-color: #FFFFFF !important;
           color: #1E293B !important;
-          border-color: #E4E8EE !important;
+          border-color: var(--color-tm-control) !important;
         }
         input::placeholder, textarea::placeholder {
-          color: #8B94A5 !important;
+          color: #64718A !important;
         }
         /* Date input icon color fix for dark mode */
         input[type="date"]::-webkit-calendar-picker-indicator {
@@ -287,26 +287,25 @@ export default function TravelManagerLayout({
             was off, which is far worse than the cosmetic overscroll it fixed.
             The header stretch is handled in the header itself instead. */}
         <div className="flex min-h-screen max-w-[100vw] overflow-x-clip">
-          {/* Desktop sidebar — 248px, flat #0B1220, no bottom rule under the
-              brand (the nav's own padding is enough separation). */}
+          {/* Desktop sidebar: a glass panel floating 12px off the window edge.
+              The 248px column it reserves is unchanged. */}
           <aside
-            className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-white/[0.06] bg-tm-nav safe-area-top safe-area-bottom safe-area-left md:flex"
+            className="glass fixed bottom-3 left-3 top-3 z-40 hidden w-[232px] flex-col overflow-hidden rounded-[24px] safe-area-top safe-area-bottom safe-area-left md:flex"
             role="navigation"
             aria-label="Main navigation"
           >
             <div className="flex items-center gap-[11px] px-[18px] py-5">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-white p-[3px] shadow-[0_2px_10px_-2px_rgba(0,0,0,0.5)]">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-white p-[3px] shadow-tm-card">
                 <Image src="/brand/logo.png" alt="" width={36} height={36} className="size-full object-contain" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <h1 className="truncate text-[14px] font-semibold leading-tight tracking-[-0.01em] text-white">Travel Manager</h1>
-                <p className="text-[11px] text-tm-nav-meta">Workspace</p>
+                <h1 className="truncate text-[14px] font-semibold leading-tight tracking-[-0.01em] text-tm-ink">Travel Manager</h1>
               </div>
             </div>
 
             <TMSidebar isAdmin={isAdminChecked && isAdmin} />
 
-            <div className="border-t border-white/[0.06] p-3 pt-2">
+            <div className="border-t border-tm-divider p-3 pt-2">
               <TMUserMenu user={user} onSignOut={signOut} variant="chip" />
             </div>
           </aside>
@@ -318,25 +317,19 @@ export default function TravelManagerLayout({
             // when you swipe down hard: without it WKWebView rubber-bands the
             // whole scroller and drags the pinned header with it.
             className="min-w-0 flex-1 overflow-x-clip md:ml-[248px]"
-            // Clears the tab bar exactly: 6px top padding + 48px item +
-            // max(8px, inset) bottom. Matching the bar's own math instead of
-            // guessing keeps the last row reachable without leaving a gap.
-            style={{ paddingBottom: 'calc(54px + max(8px, var(--safe-area-bottom)))' }}
+            // Clears the floating tab bar, whose height is defined once in
+            // globals.css. Nothing floats at the bottom on desktop.
+            style={{ paddingBottom: 'var(--tm-tabbar-space)' }}
           >
             {/* Desktop sticky top bar (md+). A sticky child of <main>, not a
                 fixed element, so it scrolls with the document's containing
                 block and never overlaps the sidebar. */}
             <div
-              className="sticky top-0 z-30 hidden h-[60px] items-center justify-between gap-4 border-b border-[rgba(226,232,240,0.8)] px-10 safe-area-top md:flex"
-              style={{
-                background: 'rgba(247,248,250,0.8)',
-                backdropFilter: 'blur(14px) saturate(1.5)',
-                WebkitBackdropFilter: 'blur(14px) saturate(1.5)',
-              }}
+              className="glass-topbar sticky top-0 z-30 hidden h-[64px] items-center justify-between gap-4 border-b border-white/70 px-10 safe-area-top md:flex"
             >
               <nav className="flex min-w-0 items-center gap-2" aria-label="Breadcrumb">
                 <Link href="/" className="text-[13px] text-tm-subtle hover:text-tm-body">
-                  Workspace
+                  Home
                 </Link>
                 {section && (
                   <>
@@ -362,7 +355,7 @@ export default function TravelManagerLayout({
                   type="button"
                   onClick={() => setSearchOpen(true)}
                   aria-label="Search"
-                  className="flex h-[34px] min-w-[220px] items-center gap-2 rounded-[9px] border border-tm-control bg-white px-3 text-left shadow-tm-control hover:border-tm-control-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-tm-accent/40"
+                  className="flex h-10 min-w-[240px] items-center gap-2 rounded-full border border-white/85 bg-white/70 px-4 text-left shadow-tm-control hover:border-tm-control-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-tm-accent/40"
                 >
                   <Search className="size-3.5 text-tm-subtle" aria-hidden="true" />
                   <span className="flex-1 text-[13px] text-tm-subtle">Search</span>
@@ -370,18 +363,6 @@ export default function TravelManagerLayout({
                     {modKey}
                     {keybinds.search.toUpperCase()}
                   </kbd>
-                </button>
-                <button
-                  type="button"
-                  aria-label="Notifications"
-                  className="tm-btn-icon relative"
-                >
-                  <Bell className="size-[15px]" aria-hidden="true" />
-                  <span
-                    className="absolute size-1.5 rounded-full bg-tm-accent"
-                    style={{ top: 7, right: 8, boxShadow: '0 0 0 2px #fff' }}
-                    aria-hidden="true"
-                  />
                 </button>
               </div>
             </div>

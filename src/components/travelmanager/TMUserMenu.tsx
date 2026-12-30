@@ -83,15 +83,15 @@ export function TMUserMenu({ user, onSignOut, variant = 'avatar' }: TMUserMenuPr
         {variant === 'chip' ? (
           <button
             type="button"
-            className="flex w-full items-center gap-2.5 rounded-[9px] px-2 py-2 text-left hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
+            className="flex w-full items-center gap-2.5 rounded-[14px] px-2 py-2 text-left hover:bg-white/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
             aria-label="Account menu"
           >
             {avatar(30)}
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[12px] font-medium text-tm-on-dark">{fullName}</span>
-              <span className="block truncate text-[10px] text-tm-nav-meta">{email}</span>
+              <span className="block truncate text-[12px] font-medium text-tm-ink">{fullName}</span>
+              <span className="block truncate text-[11px] text-tm-subtle">{email}</span>
             </span>
-            <ChevronsUpDown className="size-3.5 shrink-0 text-tm-nav-icon" aria-hidden="true" />
+            <ChevronsUpDown className="size-3.5 shrink-0 text-tm-ghost" aria-hidden="true" />
           </button>
         ) : (
           <button
@@ -108,21 +108,21 @@ export function TMUserMenu({ user, onSignOut, variant = 'avatar' }: TMUserMenuPr
         align={variant === 'chip' ? 'start' : 'end'}
         side={variant === 'chip' ? 'top' : 'bottom'}
         sideOffset={8}
-        className="w-[calc(100vw-2rem)] sm:w-64 max-w-64 rounded-lg bg-slate-900 border border-white/10 shadow-xl text-slate-300 p-0 overflow-hidden"
+        className="w-[calc(100vw-2rem)] sm:w-64 max-w-64 rounded-2xl p-0 overflow-hidden"
       >
-        <DropdownMenuLabel className="px-4 py-3 border-b border-white/10 font-normal">
-          <p className="text-sm font-medium text-white truncate">{fullName}</p>
-          <p className="text-xs text-slate-400 truncate">{email}</p>
+        <DropdownMenuLabel className="px-4 py-3 border-b border-tm-divider font-normal">
+          <p className="text-sm font-medium text-tm-ink truncate">{fullName}</p>
+          <p className="text-xs text-tm-subtle truncate">{email}</p>
         </DropdownMenuLabel>
 
         <div className="py-1">
           <DropdownMenuItem
             asChild
-            className="rounded-none focus:bg-white/5 focus:text-white"
+            className="rounded-none"
           >
             <Link
               href="/settings"
-              className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-300"
+              className="flex items-center gap-3 px-4 py-2.5 text-sm text-tm-body"
             >
               <Settings className="size-4" />
               Settings
@@ -130,19 +130,19 @@ export function TMUserMenu({ user, onSignOut, variant = 'avatar' }: TMUserMenuPr
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={handleExport}
-            className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-300 rounded-none focus:bg-white/5 focus:text-white"
+            className="flex items-center gap-3 px-4 py-2.5 text-sm text-tm-body rounded-none"
           >
             <Download className="size-4" />
             Export Data
           </DropdownMenuItem>
         </div>
 
-        <DropdownMenuSeparator className="bg-white/10 mx-0 my-0" />
+        <DropdownMenuSeparator className="mx-0 my-0" />
 
         <div className="py-1">
           <DropdownMenuItem
             onSelect={() => onSignOut()}
-            className="flex items-center gap-3 px-4 py-2.5 text-sm text-red-400 rounded-none focus:bg-white/5 focus:text-red-300"
+            className="flex items-center gap-3 px-4 py-2.5 text-sm text-tm-danger rounded-none focus:text-tm-danger"
           >
             <LogOut className="size-4" />
             Sign Out

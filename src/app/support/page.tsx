@@ -87,7 +87,7 @@ export default function SupportPage() {
       <div className="mx-auto max-w-3xl px-4 pb-8 sm:px-6">
         <TMDocHeader title="Support" subtitle="Need help? You&rsquo;re in the right place." />
 
-        <div className="mb-6 rounded-xl bg-white p-6 shadow-sm">
+        <div className="mb-6 tm-card p-6">
           <p className="text-sm leading-relaxed text-slate-600">
             Most questions are answered below. If you don&rsquo;t see what you&rsquo;re looking
             for, email us directly and we&rsquo;ll get back to you within one business day.
@@ -98,7 +98,7 @@ export default function SupportPage() {
 
         <div className="space-y-6">
           {faqs.map(({ icon: Icon, question, answer }) => (
-            <section key={question} className="rounded-xl bg-white p-6 shadow-sm">
+            <section key={question} className="tm-card p-6">
               <div className="mb-3 flex items-center gap-3">
                 <div className="flex size-9 items-center justify-center rounded-lg bg-amber-50">
                   <Icon className="size-5 text-amber-600" />
@@ -111,7 +111,7 @@ export default function SupportPage() {
         </div>
 
         {/* Contact */}
-        <section className="mt-10 rounded-xl bg-white p-6 shadow-sm">
+        <section className="mt-10 tm-card p-6">
           <div className="mb-3 flex items-center gap-3">
             <div className="flex size-9 items-center justify-center rounded-lg bg-amber-50">
               <MailIcon className="size-5 text-amber-600" />
@@ -133,7 +133,7 @@ export default function SupportPage() {
         </section>
 
         {/* Status */}
-        <section className="mt-6 rounded-xl bg-white p-6 shadow-sm">
+        <section className="mt-6 tm-card p-6">
           <div className="mb-3 flex items-center gap-3">
             <div className="flex size-9 items-center justify-center rounded-lg bg-amber-50">
               <Activity className="size-5 text-amber-600" />

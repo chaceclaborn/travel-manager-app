@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { MapPin, Plus, CalendarDays, DollarSign, Building2, AlertCircle, RefreshCw, ListChecks } from 'lucide-react';
-import { detailHref } from '@/lib/travelmanager/detail-routes';
+import { detailHref, tripTabHref } from '@/lib/travelmanager/detail-routes';
 import { TMStatStrip, type TMStat } from '@/components/travelmanager/TMStatsCard';
 import { TMStatusBadge } from '@/components/travelmanager/TMStatusBadge';
 import {
@@ -18,7 +18,8 @@ import { TMCodeTile, TMCard, TMCardHeader, TMTimeline } from '@/components/trave
 import { TripTemplateCard } from '@/components/travelmanager/TripTemplateCard';
 import { TRIP_TEMPLATES } from '@/lib/travelmanager/templates';
 import { statusPalette, tripCode } from '@/lib/travelmanager/design';
-import { formatDate, formatDateShort } from '@/lib/date-utils';
+import { tripPhase } from '@/lib/travelmanager/trip-progress';
+import { formatDate, formatDateRange, formatDateShort, toLocalDateString } from '@/lib/date-utils';
 import { useAuth } from '@/lib/travelmanager/useAuth';
 import type { TripWithRelations } from '@/lib/travelmanager/types';
 
@@ -55,33 +56,36 @@ interface CalendarMeeting {
 function UpNextHero({ trip }: { trip: TripWithRelations }) {
   // Pinned at mount rather than read during render: the countdown must not
   // change value just because a sibling re-rendered.
-  const [now] = useState(() => Date.now());
+  const [today] = useState(() => toLocalDateString(new Date()));
   const start = trip.startDate ? new Date(trip.startDate as unknown as string) : null;
   const end = trip.endDate ? new Date(trip.endDate as unknown as string) : null;
-  const days = start ? Math.max(0, Math.ceil((start.getTime() - now) / 86_400_000)) : null;
+  const phase = tripPhase(
+    { startDate: start?.toISOString(), endDate: end?.toISOString(), status: trip.status },
+    today
+  );
+  const underWay = phase.kind === 'now';
   const checklists = trip.checklists ?? [];
   const done = checklists.filter((c) => c.checked).length;
   const confirmedVendors = trip.vendors.length;
 
   return (
     <section className="tm-hero px-5 py-5 text-white md:px-8 md:py-7">
-      <div className="flex flex-wrap items-start justify-between gap-6">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between md:gap-6">
+        <div className="min-w-0 md:flex-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-tm-accent-hover">Up next</span>
-            <TMStatusBadge status={trip.status} variant="pill" className="!bg-white/10 !text-[#93C5FD]" />
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-tm-accent-hover">{underWay ? 'Happening now' : 'Up next'}</span>
+            <TMStatusBadge status={trip.status} variant="pill" className="!border-white/25 !bg-white/15 !text-white" />
           </div>
 
-          <h2 className="mt-2.5 truncate text-[22px] font-semibold tracking-[-0.02em] md:text-[26px]">
+          <h2 className="mt-2.5 line-clamp-2 text-[24px] leading-tight font-semibold tracking-[-0.02em] md:text-[26px]">
             {trip.destination || trip.title}
           </h2>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-tm-nav-text">
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-white/85">
             {start && (
               <span className="inline-flex items-center gap-1.5">
                 <CalendarDays className="size-3.5" aria-hidden="true" />
-                {formatDate(start.toISOString())}
-                {end ? ` – ${formatDate(end.toISOString())}` : ''}
+                {formatDateRange(start, end)}
               </span>
             )}
             {trip.budget != null && (
@@ -100,10 +104,10 @@ function UpNextHero({ trip }: { trip: TripWithRelations }) {
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <Link href={detailHref('trips', trip.id)} className="tm-btn tm-btn-accent">
-              View itinerary
+              Open trip
             </Link>
             {checklists.length > 0 && (
-              <Link href={detailHref('trips', trip.id)} className="tm-btn tm-btn-ghost-dark">
+              <Link href={tripTabHref(trip.id, 'checklist')} className="tm-btn tm-btn-ghost-dark">
                 <ListChecks className="size-3.5" aria-hidden="true" />
                 Checklist · {done} of {checklists.length}
               </Link>
@@ -111,11 +115,13 @@ function UpNextHero({ trip }: { trip: TripWithRelations }) {
           </div>
         </div>
 
-        {days !== null && (
-          <div className="shrink-0 text-left md:text-right">
-            <p className="text-[30px] font-semibold leading-none tracking-[-0.03em] tm-nums md:text-[44px]">{days}</p>
-            <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-tm-nav-meta">
-              {days === 1 ? 'Day to departure' : 'Days to departure'}
+        {(phase.kind === 'upcoming' || underWay) && (
+          <div className="order-first flex shrink-0 items-baseline gap-2 md:order-none md:block md:text-right">
+            <p className="text-[40px] font-semibold leading-none tracking-[-0.03em] tm-nums md:text-[48px]">
+              {phase.kind === 'upcoming' ? phase.days : `Day ${phase.day}`}
+            </p>
+            <p className="text-[13px] font-medium text-white/85 md:mt-1.5">
+              {phase.kind === 'upcoming' ? (phase.days === 1 ? 'day to go' : 'days to go') : `of ${phase.total}`}
             </p>
           </div>
         )}
@@ -160,7 +166,7 @@ function UpcomingTrips({ trips }: { trips: TripWithRelations[] }) {
                   <p className="truncate text-[13px] font-medium text-tm-ink">{trip.title}</p>
                   <p className="mt-0.5 truncate text-[12px] text-tm-subtle tm-nums">
                     {trip.startDate && trip.endDate
-                      ? `${formatDate(trip.startDate as unknown as string)} – ${formatDate(trip.endDate as unknown as string)}`
+                      ? formatDateRange(trip.startDate, trip.endDate)
                       : 'Dates not set'}
                     {trip.budget != null && ` · $${Number(trip.budget).toLocaleString('en-US')}`}
                   </p>
@@ -319,7 +325,7 @@ export default function TravelManagerDashboard() {
   if (error) {
     return (
       <TMPageShell width={1120}>
-        <TMScreenHeader title="Dashboard" />
+        <TMScreenHeader title="Home" />
         <div className="tm-card mt-6">
           <TMErrorState
             title="Couldn't load your dashboard"
@@ -366,12 +372,18 @@ export default function TravelManagerDashboard() {
       href: '/trips',
       // Short form ("Jul 30", not "Jul 30, 2026") — the year pushes this past
       // the cell width and truncates mid-word.
-      emphasis: nextTrip?.startDate ? `next departs ${formatDateShort(nextTrip.startDate as unknown as string)}` : undefined,
+      emphasis: !nextTrip?.startDate
+        ? undefined
+        : new Date(nextTrip.startDate) <= new Date()
+          ? 'one under way'
+          : `next ${formatDateShort(nextTrip.startDate)}`,
     },
     { label: 'Clients', value: stats.totalClients, href: '/clients' },
     { label: 'Vendors', value: stats.totalVendors, href: '/vendors' },
     { label: 'Meetings', value: stats.totalMeetings, href: '/meetings' },
-  ];
+  // Most people never use the work side, so an empty Clients, Vendors or
+  // Meetings count is noise rather than a prompt.
+  ].filter((c) => c.value !== 0 || c.href === '/trips');
   if (stats.pendingCommissions > 0) {
     cells.push({
       label: 'Commissions',
@@ -477,7 +489,7 @@ export default function TravelManagerDashboard() {
             />
           </div>
 
-          <div className="flex flex-col gap-5">
+          <div className="flex min-w-0 flex-col gap-5">
             <UpcomingTrips trips={upcoming} />
             <RecentActivity trips={recent} />
           </div>

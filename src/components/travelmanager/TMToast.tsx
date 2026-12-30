@@ -104,7 +104,7 @@ export function TMToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={contextValue}>
       {children}
-      <div className="fixed bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-[200] flex flex-col-reverse gap-3 pointer-events-none">
+      <div className="fixed bottom-[calc(var(--tm-tabbar-space)+12px)] md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-[200] flex flex-col-reverse gap-3 pointer-events-none">
         <AnimatePresence mode="popLayout">
           {toasts.map((toast) => {
             const config = toastConfig[toast.type];

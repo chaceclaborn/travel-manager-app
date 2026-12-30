@@ -22,6 +22,8 @@ import { TMPageShell, TMScreenHeader } from '@/components/travelmanager/TMPageSh
 import { TripInvitations } from '@/components/travelmanager/TripInvitations';
 import { TMDeleteDialog } from '@/components/travelmanager/TMDeleteDialog';
 import { useTMToast } from '@/components/travelmanager/TMToast';
+import { tripPhase } from '@/lib/travelmanager/trip-progress';
+import { toLocalDateString } from '@/lib/date-utils';
 
 function escapeCsv(v: unknown): string {
   if (v == null) return '';
@@ -256,20 +258,31 @@ function TripsPageContent() {
     return result;
   }, [trips, search, statusFilter, typeFilter, sortBy]);
 
+  // Date order alone put a finished trip from years ago above next week's
+  // flight. Under the default sort, what is ahead comes first and past trips
+  // follow, newest first. Any other sort is the user's own and stays one list.
+  const groups = useMemo<Array<{ title: string | null; items: TripListItem[] }>>(() => {
+    if (sortBy !== 'date-nearest') return [{ title: null, items: filtered }];
+    const today = toLocalDateString(new Date());
+    const past = filtered.filter((t) => tripPhase(t, today).kind === 'past').reverse();
+    const ahead = filtered.filter((t) => tripPhase(t, today).kind !== 'past');
+    if (past.length === 0 || ahead.length === 0) return [{ title: null, items: [...ahead, ...past] }];
+    return [
+      { title: 'Upcoming', items: ahead },
+      { title: 'Past', items: past },
+    ];
+  }, [filtered, sortBy]);
+
   const clearFilters = () => {
     setSearch('');
     setStatusFilter('ALL');
     setTypeFilter('ALL');
   };
 
-  const upcomingCount = trips.filter(
-    (t) => t.startDate && new Date(t.startDate) >= new Date() && (t.status === 'PLANNED' || t.status === 'IN_PROGRESS'),
-  ).length;
-
   // The nearest upcoming trip gets the inverted code tile — one anchor in the
   // grid, so the eye has somewhere to land first.
   const nextTripId = filtered.find(
-    (t) => t.startDate && new Date(t.startDate) >= new Date() && t.status !== 'COMPLETED' && t.status !== 'CANCELLED',
+    (t) => t.startDate && tripPhase(t, toLocalDateString(new Date())).kind !== 'past',
   )?.id;
 
   return (
@@ -280,7 +293,7 @@ function TripsPageContent() {
           loading
             ? undefined
             : filtered.length === trips.length
-              ? `${trips.length} ${trips.length === 1 ? 'trip' : 'trips'}${upcomingCount ? ` · ${upcomingCount} upcoming` : ''}`
+              ? `${trips.length} ${trips.length === 1 ? 'trip' : 'trips'}`
               : `${filtered.length} of ${trips.length} ${trips.length === 1 ? 'trip' : 'trips'}`
         }
         actions={
@@ -381,7 +394,7 @@ function TripsPageContent() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="date-nearest">Date · Nearest</SelectItem>
+              <SelectItem value="date-nearest">Upcoming first</SelectItem>
               <SelectItem value="date-farthest">Date · Farthest</SelectItem>
               <SelectItem value="name-az">Name · A–Z</SelectItem>
               <SelectItem value="name-za">Name · Z–A</SelectItem>
@@ -452,8 +465,16 @@ function TripsPageContent() {
             )}
           </div>
         ) : (
+          <div className="flex flex-col gap-7">
+          {groups.map(({ title, items }) => (
+          <section key={title ?? 'all'}>
+          {title && (
+            <h2 className="mb-2.5 px-1 text-[15px] font-semibold tracking-[-0.01em] text-tm-ink">
+              {title} <span className="font-normal text-tm-subtle">{items.length}</span>
+            </h2>
+          )}
           <div className="grid gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-            {filtered.map((trip) => {
+            {items.map((trip) => {
               const isSelected = selectedIds.has(trip.id);
               // Bulk delete is deliberately owner-only server-side (it filters
               // on userId and must never widen), so a shared trip that could be
@@ -463,7 +484,7 @@ function TripsPageContent() {
               return (
                 <div
                   key={trip.id}
-                  className={`relative min-w-0 rounded-[14px] ${selectMode && isSelected ? 'ring-2 ring-tm-accent ring-offset-2' : ''}`}
+                  className={`relative min-w-0 rounded-[20px] ${selectMode && isSelected ? 'ring-2 ring-tm-accent ring-offset-2' : ''}`}
                   onClick={(e) => {
                     if (selectMode && selectable) {
                       e.preventDefault();
@@ -497,6 +518,9 @@ function TripsPageContent() {
                 </div>
               );
             })}
+          </div>
+          </section>
+          ))}
           </div>
         )}
       </div>

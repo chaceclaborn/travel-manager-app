@@ -135,7 +135,8 @@ const CITY_CODES: Record<string, string> = {
 export function tripCode(destination?: string | null, name?: string | null): string {
   const source = (destination || name || '').trim();
   if (!source) return '—';
-  const lower = source.toLowerCase();
+  // Match on the place itself, so "Porto, Portugal" is not labelled LIS.
+  const lower = source.split(',')[0].toLowerCase();
   for (const [city, code] of Object.entries(CITY_CODES)) {
     if (lower.includes(city)) return code;
   }

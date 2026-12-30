@@ -12,10 +12,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { MapPin, Loader2, Plane, Car, X, Users, Briefcase, TreePalm } from 'lucide-react';
+import { ChevronDown, MapPin, Loader2, Plane, Car, X, Users, Briefcase, TreePalm } from 'lucide-react';
 import { DateRangePicker } from '@/components/travelmanager/DateRangePicker';
 import { AirportPicker } from '@/components/travelmanager/AirportPicker';
 import { Badge } from '@/components/ui/badge';
+import { inferStatus, suggestTitle } from '@/lib/travelmanager/trip-progress';
+import { toLocalDateString } from '@/lib/date-utils';
 
 interface SimpleClient {
   id: string;
@@ -170,7 +172,7 @@ function DestinationInput({ value, onChange, error, required }: DestinationInput
           value={query}
           onChange={handleInputChange}
           onFocus={() => { if (results.length > 0) setIsOpen(true); }}
-          placeholder="Search for a city or place..."
+          placeholder="City or place"
           aria-invalid={!!error}
           aria-describedby={error ? 'destination-error' : undefined}
           className={`pr-8 ${error ? 'border-red-500' : ''}`}
@@ -186,7 +188,7 @@ function DestinationInput({ value, onChange, error, required }: DestinationInput
         </div>
       </div>
       {isOpen && results.length > 0 && (
-        <div className="absolute z-50 mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-lg max-h-[200px] overflow-y-auto">
+        <div className="absolute z-50 mt-1 w-full rounded-[16px] border border-white bg-white shadow-lg max-h-[200px] overflow-y-auto">
           {results.map((result, idx) => (
             <button
               key={`${result.lat}-${result.lon}-${idx}`}
@@ -225,6 +227,9 @@ function formatDateForInput(date: string | null | undefined) {
 }
 
 export function TripForm({ initialData, onSubmit, isLoading }: TripFormProps) {
+  // The calendar opens a new trip with only a date filled in; that is still a new trip.
+  const isEdit = !!initialData?.title;
+  const [showMore, setShowMore] = useState(false);
   const [title, setTitle] = useState(initialData?.title || '');
   const [destination, setDestination] = useState(initialData?.destination || '');
   const [startDate, setStartDate] = useState(formatDateForInput(initialData?.startDate));
@@ -279,7 +284,7 @@ export function TripForm({ initialData, onSubmit, isLoading }: TripFormProps) {
   const [prevInitial, setPrevInitial] = useState(initialData);
   if (initialData !== prevInitial) {
     setPrevInitial(initialData);
-    if (initialData) {
+    if (initialData?.title) {
       setTitle(initialData.title || '');
       setDestination(initialData.destination || '');
       setStartDate(formatDateForInput(initialData.startDate));
@@ -308,18 +313,23 @@ export function TripForm({ initialData, onSubmit, isLoading }: TripFormProps) {
     e.preventDefault();
 
     const newErrors: Record<string, string> = {};
-    if (!title.trim()) newErrors.title = 'Title is required';
-    const isDraft = status === 'DRAFT';
+    // A new trip only needs a place or a name. The rest can follow, and the
+    // status is worked out from what was filled in.
+    const finalTitle = title.trim() || (isEdit ? '' : suggestTitle(destination));
+    const finalEnd = endDate || startDate;
+    const finalStatus = isEdit
+      ? status
+      : inferStatus({ destination: destination.trim(), startDate, endDate: finalEnd }, toLocalDateString(new Date()));
+    if (!finalTitle) {
+      if (isEdit) newErrors.title = 'Give the trip a name';
+      else newErrors.destination = 'Add a place, or give the trip a name';
+    }
+    const isDraft = finalStatus === 'DRAFT';
     if (!isDraft && !destination.trim()) newErrors.destination = 'Destination is required';
     if (!isDraft && !startDate) newErrors.startDate = 'Start date is required';
     if (!isDraft && !endDate) newErrors.endDate = 'End date is required';
     if (startDate && endDate && endDate < startDate) {
       newErrors.endDate = 'End date must be after start date';
-    }
-
-    if (!isDraft && transportMode === 'FLIGHT') {
-      if (!departureAirport) newErrors.departureAirport = 'Departure airport is required for flight trips';
-      if (!arrivalAirport) newErrors.arrivalAirport = 'Arrival airport is required for flight trips';
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -329,11 +339,11 @@ export function TripForm({ initialData, onSubmit, isLoading }: TripFormProps) {
 
     setErrors({});
     onSubmit({
-      title: title.trim(),
+      title: finalTitle,
       destination: destination.trim() || null,
       startDate: startDate || null,
-      endDate: endDate || null,
-      status,
+      endDate: finalEnd || null,
+      status: finalStatus,
       tripType,
       budget: budget ? parseFloat(budget) : null,
       notes: notes.trim() || null,
@@ -356,58 +366,9 @@ export function TripForm({ initialData, onSubmit, isLoading }: TripFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Trip type — personal vs work */}
-      <div className="space-y-1.5">
-        <Label>Trip Type</Label>
-        <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 sm:inline-grid sm:w-72" role="radiogroup" aria-label="Trip type">
-          {TRIP_TYPE_OPTIONS.map(({ value, label, icon: Icon }) => {
-            const active = tripType === value;
-            return (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => setTripType(value)}
-                className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-all duration-150 cursor-pointer ${
-                  active
-                    ? 'bg-white text-slate-800 shadow-sm ring-1 ring-slate-200'
-                    : 'text-slate-500 hover:text-slate-700 active:text-slate-700'
-                }`}
-              >
-                <Icon className={`size-4 ${active ? (value === 'WORK' ? 'text-sky-600' : 'text-emerald-600') : ''}`} />
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {isDraft && (
-        <p className="text-xs text-slate-500 bg-slate-50 rounded-lg px-3 py-2">
-          Draft trips only require a title. Add destination and dates when you&apos;re ready.
-        </p>
-      )}
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="title">Title *</Label>
-          <Input
-            id="title"
-            value={title}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              if (e.target.value.trim()) setErrors((prev) => ({ ...prev, title: '' }));
-            }}
-            placeholder="e.g. Summer Europe Trip"
-            aria-invalid={!!errors.title}
-            aria-describedby={errors.title ? 'title-error' : undefined}
-            className={errors.title ? 'border-red-500' : ''}
-          />
-          {errors.title && <p id="title-error" className="text-xs text-red-500">{errors.title}</p>}
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="destination">Destination{req}</Label>
+          <Label htmlFor="destination">{isEdit ? `Destination${req}` : 'Where are you going?'}</Label>
           <DestinationInput
             value={destination}
             onChange={(val) => {
@@ -415,13 +376,13 @@ export function TripForm({ initialData, onSubmit, isLoading }: TripFormProps) {
               if (val.trim()) setErrors((prev) => ({ ...prev, destination: '' }));
             }}
             error={errors.destination}
-            required={!isDraft}
+            required={isEdit && !isDraft}
           />
           {errors.destination && <p id="destination-error" className="text-xs text-red-500">{errors.destination}</p>}
         </div>
 
-        <div className="space-y-1.5 sm:col-span-2">
-          <Label>Travel Dates{req}</Label>
+        <div className="space-y-1.5">
+          <Label>{isEdit ? `Travel dates${req}` : 'When?'}</Label>
           <DateRangePicker
             startDate={startDate}
             endDate={endDate}
@@ -434,38 +395,101 @@ export function TripForm({ initialData, onSubmit, isLoading }: TripFormProps) {
               if (date) setErrors((prev) => ({ ...prev, endDate: '' }));
             }}
             error={errors.startDate || errors.endDate}
-            required={!isDraft}
+            required={isEdit && !isDraft}
           />
           {(errors.startDate || errors.endDate) && (
             <p className="text-xs text-red-500">{errors.startDate || errors.endDate}</p>
           )}
         </div>
 
-        <div className="sm:col-span-2 border-t border-slate-100 pt-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Trip Details</p>
+        <div className="space-y-1.5">
+          <Label htmlFor="title">{isEdit ? 'Name *' : 'Name (optional)'}</Label>
+          <Input
+            id="title"
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (e.target.value.trim()) setErrors((prev) => ({ ...prev, title: '' }));
+            }}
+            placeholder={(!isEdit && suggestTitle(destination)) || 'Summer in Europe'}
+            maxLength={200}
+            aria-invalid={!!errors.title}
+            aria-describedby={errors.title ? 'title-error' : undefined}
+            className={errors.title ? 'border-red-500' : ''}
+          />
+          {errors.title && <p id="title-error" className="text-xs text-red-500">{errors.title}</p>}
         </div>
 
+        {/* Trip type — personal vs work */}
         <div className="space-y-1.5">
-          <Label htmlFor="status">Status</Label>
-          <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {STATUS_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Label>Trip type</Label>
+          <div className="grid grid-cols-2 gap-1 rounded-full bg-tm-fill p-1" role="radiogroup" aria-label="Trip type">
+            {TRIP_TYPE_OPTIONS.map(({ value, label, icon: Icon }) => {
+              const active = tripType === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setTripType(value)}
+                  className={`flex items-center justify-center gap-1.5 rounded-full px-3 min-h-9 text-sm font-medium transition-all duration-150 cursor-pointer ${
+                    active
+                      ? 'bg-white text-slate-800 shadow-sm ring-1 ring-slate-200'
+                      : 'text-slate-500 hover:text-slate-700 active:text-slate-700'
+                  }`}
+                >
+                  <Icon className={`size-4 ${active ? (value === 'WORK' ? 'text-sky-600' : 'text-emerald-600') : ''}`} />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
+        {isEdit && (
+          <div className="space-y-1.5">
+            <Label htmlFor="status">Status</Label>
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {STATUS_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+      </div>
+
+      <div className="border-t border-tm-divider pt-4">
+        {!isEdit && (
+          <button
+            type="button"
+            aria-expanded={showMore}
+            onClick={() => setShowMore((open) => !open)}
+            className="flex min-h-11 w-full items-center justify-between gap-3 text-left"
+          >
+            <span>
+              <span className="block text-[14px] font-medium text-tm-ink">More options</span>
+              <span className="block text-[13px] text-tm-subtle">Transport, budget, people and notes. You can add these later.</span>
+            </span>
+            <ChevronDown className={`size-4 shrink-0 text-tm-subtle transition-transform ${showMore ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
+        )}
+
+        {(isEdit || showMore) && (
+          <div className={isEdit ? 'space-y-6' : 'mt-4 space-y-6'}>
+            <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="transportMode">Transport Mode</Label>
+          <Label htmlFor="transportMode">Getting there</Label>
           <Select value={transportMode} onValueChange={setTransportMode}>
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select transport mode..." />
+              <SelectValue placeholder="Flying or driving?" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="FLIGHT">
@@ -490,7 +514,7 @@ export function TripForm({ initialData, onSubmit, isLoading }: TripFormProps) {
             placeholder="0.00"
           />
         </div>
-      </div>
+            </div>
 
       {transportMode === 'FLIGHT' && (
         <div className="grid gap-5 sm:grid-cols-2">
@@ -499,22 +523,16 @@ export function TripForm({ initialData, onSubmit, isLoading }: TripFormProps) {
               value={departureAirport?.code || ''}
               displayValue={departureAirport ? `${departureAirport.code} — ${departureAirport.name}` : ''}
               onChange={setDepartureAirport}
-              label={`Departure Airport${req}`}
-              error={errors.departureAirport}
-              required={!isDraft}
+              label="From (optional)"
             />
-            {errors.departureAirport && <p className="text-xs text-red-500">{errors.departureAirport}</p>}
           </div>
           <div className="space-y-1.5">
             <AirportPicker
               value={arrivalAirport?.code || ''}
               displayValue={arrivalAirport ? `${arrivalAirport.code} — ${arrivalAirport.name}` : ''}
               onChange={setArrivalAirport}
-              label={`Arrival Airport${req}`}
-              error={errors.arrivalAirport}
-              required={!isDraft}
+              label="To (optional)"
             />
-            {errors.arrivalAirport && <p className="text-xs text-red-500">{errors.arrivalAirport}</p>}
           </div>
         </div>
       )}
@@ -668,9 +686,12 @@ export function TripForm({ initialData, onSubmit, isLoading }: TripFormProps) {
         />
         <p className="text-xs text-slate-400">{notes.length}/5000</p>
       </div>
+          </div>
+        )}
+      </div>
 
-      <Button type="submit" disabled={isLoading} className="tm-btn tm-btn-primary">
-        {isLoading ? 'Saving...' : initialData ? 'Update Trip' : 'Create Trip'}
+      <Button type="submit" disabled={isLoading} className="tm-btn tm-btn-primary w-full sm:w-auto">
+        {isLoading ? 'Saving…' : isEdit ? 'Save changes' : 'Create trip'}
       </Button>
     </form>
   );

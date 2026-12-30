@@ -328,7 +328,7 @@ function TourPageContent() {
               <motion.div
                 key={feature.title}
                 variants={item}
-                className="rounded-xl bg-white p-6 shadow-card ring-1 ring-slate-900/[0.03] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-hover"
+                className="tm-card p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-hover"
               >
                 <div className="mb-3 flex size-10 items-center justify-center rounded-lg bg-gradient-to-br from-amber-50 to-amber-100 ring-1 ring-inset ring-amber-500/10">
                   <feature.icon className="size-5 text-amber-600" />
@@ -341,7 +341,7 @@ function TourPageContent() {
         </motion.div>
 
         {/* Security Section */}
-        <motion.div variants={item} className="mt-16 rounded-xl bg-white p-8 shadow-card ring-1 ring-slate-900/[0.03]">
+        <motion.div variants={item} className="mt-16 tm-card p-8">
           <div className="text-center mb-6">
             <Shield className="mx-auto size-8 text-amber-600 mb-3" />
             <h2 className="text-xl font-bold text-slate-800">Your data is secure</h2>
