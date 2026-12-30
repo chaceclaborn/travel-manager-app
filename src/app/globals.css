@@ -123,8 +123,8 @@
   --color-tm-ink: #0F172A;        /* headings, numbers, key values */
   --color-tm-body: #334155;       /* body copy */
   --color-tm-label: #475569;      /* labels */
-  --color-tm-muted: #4E5D75;      /* supporting text */
-  --color-tm-subtle: #566379;     /* meta, captions, uppercase labels */
+  --color-tm-muted: #48566D;      /* supporting text */
+  --color-tm-subtle: #4D5A70;     /* meta, captions, uppercase labels */
   --color-tm-faint: #5F6C82;      /* timestamps */
   --color-tm-ghost: #8C98AC;      /* chevrons, separators: never text */
 
