@@ -115,7 +115,7 @@ const sections: Section[] = [
       'OpenStreetMap Nominatim — place search / geocoding. We send the place text you type when searching for a destination or address.',
       'OSRM (Open Source Routing Machine) — driving distances and routes. We send only trip waypoint coordinates.',
       'AeroDataBox (via RapidAPI) — flight lookups, if you use flight search. We send the flight number and date you enter.',
-      'GitHub and Resend — used only to deliver the in-app feedback/support messages you choose to send. They receive the message text and your account identifier so we can follow up.',
+      'Resend — used only to deliver the in-app feedback/support messages you choose to send. It receives the message text and your account identifier so we can follow up.',
     ],
   },
   {

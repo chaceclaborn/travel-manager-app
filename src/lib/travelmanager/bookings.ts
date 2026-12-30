@@ -34,6 +34,17 @@ async function authorizeBooking(
   return { isOwner: true };
 }
 
+/**
+ * 'edit' lets a collaborator change a booking, not carry it away. Moving one
+ * onto a trip they own would make them its owner, which hands them the
+ * commission fields redaction hides and removes it from the real owner's trip.
+ */
+function assertMayTakeOffTrip(access: Pick<TripAccess, 'isOwner'>) {
+  if (!access.isOwner) {
+    throw new TripAccessError('Only the trip owner can move a booking off this trip', 403);
+  }
+}
+
 export async function getBookings(tripId: string, userId: string) {
   const access = await requireTripAccess(tripId, userId, 'view');
   const bookings = await prisma.booking.findMany({
@@ -118,7 +129,22 @@ export async function updateBooking(id: string, data: UpdateBookingInput, userId
   if (!booking) throw new TripAccessError('Booking not found', 404);
   const access = await authorizeBooking(booking, userId, 'edit');
 
+  if (data.tripId) {
+    throw new TripAccessError('Use linkBookingToTrip to move a booking', 400);
+  }
+
   const updateData: Record<string, unknown> = { ...data };
+  delete updateData.tripId;
+  if (data.tripId !== undefined && booking.tripId) {
+    // Detaching takes the row off the trip, so it is the trip owner's call. A
+    // standalone booking answers to its userId alone, so it has to become the
+    // owner's: a collaborator may have typed it, but the commission figures on
+    // it are the owner's.
+    assertMayTakeOffTrip(access);
+    updateData.tripId = null;
+    updateData.userId = userId;
+  }
+
   if (data.startDateTime !== undefined) updateData.startDateTime = data.startDateTime || null;
   if (data.endDateTime !== undefined) updateData.endDateTime = data.endDateTime || null;
 
@@ -136,8 +162,10 @@ export async function linkBookingToTrip(bookingId: string, tripId: string, userI
   // has today. Arriving: 'edit' on the target trip — that check is the
   // 2026-07-09 tenant-isolation fix and must stay, or anyone could staple a
   // booking onto a stranger's trip.
-  await authorizeBooking(booking, userId, 'edit');
+  const source = await authorizeBooking(booking, userId, 'edit');
+  if (booking.tripId && booking.tripId !== tripId) assertMayTakeOffTrip(source);
   const access = await requireTripAccess(tripId, userId, 'edit');
+
   const updated = await prisma.booking.update({
     where: { id: bookingId },
     data: { tripId },

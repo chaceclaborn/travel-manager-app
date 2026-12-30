@@ -26,7 +26,7 @@ import { formatDateShort, formatDateHeading, formatDateTime } from '@/lib/date-u
 import { SharedTripMap } from './SharedTripMap';
 
 // Narrow, public-safe subset of the trip returned by getPublicTripByToken.
-// This type MUST NOT include commission fields, expense details, private
+// This type MUST NOT include confirmation numbers, commission fields, expense details, private
 // notes on bookings, checklists, attachments, or any field not explicitly
 // whitelisted in the Prisma select. It matches the shape of the select
 // in src/lib/travelmanager/trips.ts::getPublicTripByToken.
@@ -45,7 +45,6 @@ type SharedBooking = {
   id: string;
   type: BookingType;
   provider: string;
-  confirmationNum: string | null;
   startDateTime: string | null;
   endDateTime: string | null;
   location: string | null;
@@ -425,14 +424,6 @@ export default function SharedTripView({ trip, weather }: SharedTripViewProps) {
                             {booking.provider}
                           </h3>
                         </div>
-                        {booking.confirmationNum && (
-                          <span
-                            className="rounded-md bg-stone-100 px-2 py-1 font-mono text-xs text-stone-600"
-                            title="Confirmation number"
-                          >
-                            {booking.confirmationNum}
-                          </span>
-                        )}
                       </div>
                       {(start || end) && (
                         <p className="mt-2 text-sm text-stone-600">

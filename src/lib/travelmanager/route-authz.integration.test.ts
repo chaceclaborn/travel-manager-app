@@ -42,6 +42,26 @@ vi.mock('@/lib/travelmanager/auth', async () => {
 
 vi.mock('@/lib/rate-limit', () => ({ rateLimit: () => null }));
 
+// Deletes clean up stored files through Supabase. Record what they ask for.
+const removed: string[] = [];
+let stored: Record<string, { name: string; id: string | null }[]> = {};
+vi.mock('@/lib/supabase/admin', () => ({
+  createSupabaseAdmin: () => ({
+    storage: {
+      from: () => ({
+        list: async (prefix: string, { offset = 0 } = {}) => ({
+          data: offset ? [] : (stored[prefix] ?? []),
+          error: null,
+        }),
+        remove: async (paths: string[]) => {
+          removed.push(...paths);
+          return { error: null };
+        },
+      }),
+    },
+  }),
+}));
+
 // Push would try to reach APNs. Delivery is not what this suite is about.
 vi.mock('@/lib/push/dispatch', () => ({
   sendPushToUser: async () => ({ configured: false, targeted: 0, sent: 0, pruned: 0 }),
@@ -383,5 +403,117 @@ describe('the bulk-delete bypass stays closed', () => {
     );
     expect((await res.json()).deleted).toBe(2);
     await prisma.trip.delete({ where: { id: own.id } });
+  });
+});
+
+describe('a collaborator cannot carry a booking off the owner\'s trip', () => {
+  // 'edit' on the trip used to be enough to move or detach a booking. Moved onto
+  // the collaborator's own trip it became theirs, commission figures included.
+  const patch = async (actor: Role, id: string, body: unknown) => {
+    ACTOR = actor;
+    const mod = await import('@/app/api/bookings/[id]/route');
+    return mod.PATCH(
+      new NextRequest(`http://localhost/api/bookings/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(body),
+        headers: { 'Content-Type': 'application/json' },
+      } as never),
+      { params: Promise.resolve({ id }) }
+    );
+  };
+
+  it('refuses to move it, or detach it, for an editor', async () => {
+    const own = await prisma.trip.create({ data: { userId: EDITOR, title: 'Editor trip' } });
+    const b = await prisma.booking.create({
+      data: { tripId: TRIP, userId: EDITOR, type: 'HOTEL', provider: 'Hyatt', commissionAmount: 99 },
+    });
+
+    expect((await patch(EDITOR, b.id, { tripId: own.id })).status).toBe(403);
+    expect((await patch(EDITOR, b.id, { tripId: null })).status).toBe(403);
+    expect((await prisma.booking.findUnique({ where: { id: b.id } }))?.tripId).toBe(TRIP);
+
+    // Re-sending the trip it is already on is not a move.
+    expect((await patch(EDITOR, b.id, { tripId: TRIP })).status).toBe(200);
+
+    // The owner may detach it, and it becomes the owner's.
+    expect((await patch(OWNER, b.id, { tripId: null })).status).toBe(200);
+    const after = await prisma.booking.findUnique({ where: { id: b.id } });
+    expect(after).toMatchObject({ tripId: null, userId: OWNER });
+
+    await prisma.booking.delete({ where: { id: b.id } });
+    await prisma.trip.delete({ where: { id: own.id } });
+  });
+
+  it('still lets people attach their own standalone booking', async () => {
+    const b = await prisma.booking.create({
+      data: { userId: EDITOR, type: 'HOTEL', provider: 'Hyatt' },
+    });
+    expect((await patch(EDITOR, b.id, { tripId: TRIP })).status).toBe(200);
+    await prisma.booking.delete({ where: { id: b.id } });
+  });
+});
+
+describe('deleting things deletes their files', () => {
+  it('ignores a receiptPath sent by the client', async () => {
+    ACTOR = OWNER;
+    const mod = await import('@/app/api/expenses/[id]/route');
+    const res = await mod.PUT(
+      new NextRequest(`http://localhost/api/expenses/${ids.expense}`, {
+        method: 'PUT',
+        body: JSON.stringify({ amount: 10, receiptPath: 'someone-else/trip/passport.pdf' }),
+        headers: { 'Content-Type': 'application/json' },
+      } as never),
+      { params: Promise.resolve({ id: ids.expense }) }
+    );
+    expect(res.status).toBe(200);
+    expect((await res.json()).receiptPath).toBeNull();
+  });
+
+  it('removes a trip\'s attachments and receipts, and nobody else\'s', async () => {
+    const { deleteTrip } = await import('./trips');
+    const receipt = `${OWNER}/receipts/e1/r.pdf`;
+    const attachment = `${OWNER}/t1/ticket.pdf`;
+    const trip = await prisma.trip.create({
+      data: {
+        userId: OWNER,
+        title: 'Doomed',
+        attachments: {
+          create: { userId: OWNER, fileName: 'ticket.pdf', fileSize: 1, mimeType: 'application/pdf', storagePath: attachment },
+        },
+        expenses: {
+          create: [receipt, 'someone-else/receipts/e2/r.pdf'].map((receiptPath) => ({
+            userId: OWNER, amount: 1, category: 'FOOD' as const, date: new Date(), receiptPath,
+          })),
+        },
+      },
+    });
+
+    removed.length = 0;
+    await deleteTrip(trip.id, OWNER);
+    expect(removed.sort()).toEqual([receipt, attachment].sort());
+  });
+
+  it('finds files at every depth when an account is deleted', async () => {
+    const { removeAllFilesForUser } = await import('./file-storage');
+    stored = {
+      u1: [{ name: 't1', id: null }, { name: 'receipts', id: null }],
+      'u1/t1': [{ name: 'ticket.pdf', id: 'a' }],
+      'u1/receipts': [{ name: 'e1', id: null }],
+      'u1/receipts/e1': [{ name: 'r.pdf', id: 'b' }],
+    };
+    removed.length = 0;
+    await removeAllFilesForUser('u1');
+    expect(removed.sort()).toEqual(['u1/receipts/e1/r.pdf', 'u1/t1/ticket.pdf']);
+  });
+});
+
+describe('public share links', () => {
+  it('never carry booking confirmation numbers', async () => {
+    const { getPublicTripByToken } = await import('./trips');
+    await prisma.trip.update({ where: { id: TRIP }, data: { shareEnabled: true } });
+    await prisma.booking.update({ where: { id: ids.booking }, data: { confirmationNum: 'ABC123' } });
+    const trip = await getPublicTripByToken('tok');
+    expect(trip?.bookings).toHaveLength(1);
+    expect(JSON.stringify(trip)).not.toContain('ABC123');
   });
 });
