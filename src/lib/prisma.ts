@@ -27,6 +27,15 @@ function createPrismaClient(): PrismaClient {
     return new PrismaClient({ adapter });
   }
 
+  // Vercel previews have no database password on purpose: with one, the build
+  // would run a pull request's migrations against production. Point previews at
+  // an address that never answers, so they build and only their queries fail.
+  if (process.env.VERCEL_ENV === 'preview' && !process.env.DB_PASSWORD) {
+    return new PrismaClient({
+      adapter: new PrismaPg({ connectionString: 'postgresql://preview:preview@127.0.0.1:1/preview' }),
+    });
+  }
+
   if (!process.env.DB_PASSWORD) {
     throw new Error('DB_PASSWORD environment variable is not set');
   }
