@@ -30,26 +30,3 @@ describe('feedback message sanitization', () => {
     expect(escapeForDisplay(input)).toBe('Trips &amp; Bookings page is slow');
   });
 });
-
-describe('GitHub issue title formatting', () => {
-  it('truncates long feedback to 80 chars with ellipsis', () => {
-    const longMessage = 'A'.repeat(100);
-    const title = `Feedback: ${longMessage.slice(0, 80)}${longMessage.length > 80 ? '…' : ''}`;
-    expect(title.length).toBeLessThanOrEqual(91); // "Feedback: " (10) + 80 + "…" (1)
-    expect(title).toContain('…');
-  });
-
-  it('does not add ellipsis for short messages', () => {
-    const shortMessage = 'Fix the login button';
-    const title = `Feedback: ${shortMessage.slice(0, 80)}${shortMessage.length > 80 ? '…' : ''}`;
-    expect(title).toBe('Feedback: Fix the login button');
-    expect(title).not.toContain('…');
-  });
-
-  it('handles exactly 80 char message without ellipsis', () => {
-    const exactMessage = 'A'.repeat(80);
-    const title = `Feedback: ${exactMessage.slice(0, 80)}${exactMessage.length > 80 ? '…' : ''}`;
-    expect(title).not.toContain('…');
-    expect(title).toBe('Feedback: ' + 'A'.repeat(80));
-  });
-});

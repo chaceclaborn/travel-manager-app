@@ -36,7 +36,8 @@ export async function proxy(request: NextRequest) {
       if (!host) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       }
-      const originHost = new URL(origin).host;
+      // Sandboxed frames send the literal string "null", which is not a URL.
+      const originHost = URL.canParse(origin) ? new URL(origin).host : null;
       if (originHost !== host) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       }

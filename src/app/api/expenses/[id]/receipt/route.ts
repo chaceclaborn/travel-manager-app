@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { updateExpense } from '@/lib/travelmanager/expenses';
 import { requireAuth } from '@/lib/travelmanager/auth';
 import { requireTripAccess, TripAccessError } from '@/lib/travelmanager/trip-access';
+import { isReceiptPathFor, removeFilesQuietly } from '@/lib/travelmanager/file-storage';
 import { rateLimit } from '@/lib/rate-limit';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import prisma from '@/lib/prisma';
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     const expense = await prisma.expense.findUnique({
       where: { id: expenseId },
-      select: { tripId: true },
+      select: { tripId: true, receiptPath: true },
     });
     if (!expense) {
       return NextResponse.json({ error: 'Expense not found' }, { status: 404 });
@@ -78,6 +79,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     const updated = await updateExpense(expenseId, { receiptPath: storagePath }, user.id);
+
+    // Replacing a receipt means the old one is gone, not merely unlinked.
+    if (isReceiptPathFor(access.ownerId, expense.receiptPath)) {
+      await removeFilesQuietly([expense.receiptPath]);
+    }
 
     return NextResponse.json(updated, { status: 201 });
   } catch (error) {

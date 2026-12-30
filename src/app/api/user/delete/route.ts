@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { deleteAllUserData } from '@/lib/travelmanager/trips';
 import { requireAuth } from '@/lib/travelmanager/auth';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
+import { removeAllFilesForUser } from '@/lib/travelmanager/file-storage';
 import { rateLimit } from '@/lib/rate-limit';
 
 export async function DELETE(request: NextRequest) {
@@ -21,21 +22,9 @@ export async function DELETE(request: NextRequest) {
     // later add external log shipping (Sentry / Datadog), emit the
     // 'account_delete' event there, not in the DB.
 
-    // Delete all files from Supabase Storage (files are nested: userId/tripId/file).
-    // Do this before wiping DB rows — once the User row is gone we lose
-    // the ability to audit what was removed if storage deletion partially fails.
-    const { data: tripDirs } = await admin.storage.from('trip-attachments').list(user.id);
-    if (tripDirs && tripDirs.length > 0) {
-      for (const dir of tripDirs) {
-        const { data: files } = await admin.storage
-          .from('trip-attachments')
-          .list(`${user.id}/${dir.name}`);
-        if (files && files.length > 0) {
-          const filePaths = files.map((f: { name: string }) => `${user.id}/${dir.name}/${f.name}`);
-          await admin.storage.from('trip-attachments').remove(filePaths);
-        }
-      }
-    }
+    // Files first, and a failure stops here: once the User row is gone nobody
+    // can ask for this again, so leftover files would be stranded for good.
+    await removeAllFilesForUser(user.id);
 
     // Delete all Prisma data (trips, vendors, clients, meetings, feedback,
     // audit logs, oauth tokens, device tokens, click events, and finally
@@ -43,7 +32,8 @@ export async function DELETE(request: NextRequest) {
     await deleteAllUserData(user.id);
 
     // Delete Supabase Auth user (requires service role key)
-    await admin.auth.admin.deleteUser(user.id);
+    const { error: authError } = await admin.auth.admin.deleteUser(user.id);
+    if (authError) throw new Error(`Auth user not deleted: ${authError.message}`);
 
     return NextResponse.json({ success: true });
   } catch (error) {
