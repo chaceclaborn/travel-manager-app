@@ -1,5 +1,6 @@
 import prisma from '@/lib/prisma';
 import { requireTripAccess, TripAccessError, type TripCapability } from './trip-access';
+import { isReceiptPathFor, removeFilesQuietly } from './file-storage';
 import type { CreateExpenseInput, UpdateExpenseInput } from './types';
 
 /**
@@ -58,8 +59,12 @@ export async function updateExpense(id: string, data: UpdateExpenseInput, userId
 }
 
 export async function deleteExpense(id: string, userId: string) {
-  await requireExpenseAccess(id, userId, 'edit');
-  return prisma.expense.delete({ where: { id } });
+  const access = await requireExpenseAccess(id, userId, 'edit');
+  const deleted = await prisma.expense.delete({ where: { id } });
+  if (isReceiptPathFor(access.ownerId, deleted.receiptPath)) {
+    await removeFilesQuietly([deleted.receiptPath]);
+  }
+  return deleted;
 }
 
 export async function getTripExpenseTotal(tripId: string, userId: string) {

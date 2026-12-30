@@ -183,6 +183,17 @@ describe('proxy — Origin header CSRF protection', () => {
     expect(res.status).toBe(403);
   });
 
+  it('blocks an opaque "null" origin', async () => {
+    const url = 'http://localhost:3000/api/trips';
+    const headers = new Headers();
+    headers.set('host', 'localhost:3000');
+    headers.set('origin', 'null');
+    headers.set('content-type', 'application/json');
+    const req = new NextRequest(url, { method: 'POST', headers });
+    const res = await proxy(req);
+    expect(res.status).toBe(403);
+  });
+
   it('allows same-origin POST requests', async () => {
     const url = 'http://localhost:3000/api/trips';
     const headers = new Headers();

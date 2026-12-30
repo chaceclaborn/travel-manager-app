@@ -67,7 +67,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     await requireTripAccess(tripId, user.id, 'edit');
 
     const body = await request.json();
-    const sanitized = sanitizeObject(body, ['amount', 'currency', 'category', 'description', 'date', 'receiptPath']);
+    // receiptPath is deliberately absent: only the receipt upload route may set it.
+    const sanitized = sanitizeObject(body, ['amount', 'currency', 'category', 'description', 'date']);
 
     if (sanitized.date && !validateDateString(sanitized.date as string)) {
       return NextResponse.json({ error: 'Invalid date format' }, { status: 400 });

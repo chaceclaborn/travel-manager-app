@@ -3,6 +3,7 @@ import prisma from '@/lib/prisma';
 import type { Prisma } from '@/lib/generated/prisma';
 import type { CreateTripInput, UpdateTripInput, TripWithRelations, CreateItineraryItemInput, UpdateItineraryItemInput, CreateTripAttachmentInput } from './types';
 import { geocodeDestination } from './geocode';
+import { isReceiptPathFor, removeFilesQuietly } from './file-storage';
 import {
   requireTripAccess,
   tripScopeWhere,
@@ -257,11 +258,33 @@ export async function updateTrip(id: string, data: UpdateTripInput, userId: stri
   return redactTripForViewer(updated, access);
 }
 
+/**
+ * Stored files belonging to trips this user owns. Read it before deleting the
+ * trips: the rows that hold the paths cascade away with them.
+ */
+export async function getTripFilePaths(tripIds: string[], ownerId: string): Promise<string[]> {
+  const where = { tripId: { in: tripIds }, trip: { userId: ownerId } };
+  const [attachments, expenses] = await Promise.all([
+    prisma.tripAttachment.findMany({ where, select: { storagePath: true } }),
+    prisma.expense.findMany({
+      where: { ...where, receiptPath: { not: null } },
+      select: { receiptPath: true },
+    }),
+  ]);
+  return [
+    ...attachments.map((a) => a.storagePath),
+    ...expenses.map((e) => e.receiptPath).filter((p) => isReceiptPathFor(ownerId, p)),
+  ];
+}
+
 export async function deleteTrip(id: string, userId: string) {
   // 'owner' — this cascades every child row, including expenses, notes and
   // photos other collaborators authored. Nobody but the owner destroys that.
   await requireTripAccess(id, userId, 'owner');
-  return prisma.trip.delete({ where: { id } });
+  const files = await getTripFilePaths([id], userId);
+  const deleted = await prisma.trip.delete({ where: { id } });
+  await removeFilesQuietly(files);
+  return deleted;
 }
 
 // The six contact-link helpers below stay 'owner' even though they are ordinary
@@ -732,6 +755,8 @@ export async function getPublicTripByToken(token: string) {
   // Bookings MUST NOT include commission* or private notes (they'd be
   // serialized into the RSC payload and visible to anyone with the link).
   // Itinerary items MUST NOT include notes for the same reason.
+  // confirmationNum MUST NOT be here either: with a surname it is enough to
+  // open, change or cancel the booking on most airline and hotel sites.
   const trip = await prisma.trip.findFirst({
     where: { shareToken: token, shareEnabled: true },
     select: {
@@ -765,7 +790,6 @@ export async function getPublicTripByToken(token: string) {
           id: true,
           type: true,
           provider: true,
-          confirmationNum: true,
           startDateTime: true,
           endDateTime: true,
           location: true,

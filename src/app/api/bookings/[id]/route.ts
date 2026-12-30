@@ -291,6 +291,9 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     await deleteBooking(id, user.id);
     return NextResponse.json({ success: true });
   } catch (error) {
+    if (error instanceof TripAccessError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
     console.error('Error deleting booking:', error instanceof Error ? error.message : error);
     return NextResponse.json({ error: 'Failed to delete booking' }, { status: 500 });
   }

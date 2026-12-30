@@ -5,7 +5,8 @@ import { requireTripAccess, TripAccessError } from '@/lib/travelmanager/trip-acc
 import { rateLimit } from '@/lib/rate-limit';
 import { sanitizeObject, validateUUID, validateDateString, validateEnum, EXPENSE_CATEGORY_VALUES } from '@/lib/sanitize';
 
-const EXPENSE_ALLOWED_FIELDS = ['amount', 'currency', 'category', 'description', 'date', 'receiptPath'];
+// receiptPath is deliberately absent: only the receipt upload route may set it.
+const EXPENSE_ALLOWED_FIELDS = ['amount', 'currency', 'category', 'description', 'date'];
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

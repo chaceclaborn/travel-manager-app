@@ -4,42 +4,6 @@ import { rateLimit } from '@/lib/rate-limit';
 import { escapeForDisplay } from '@/lib/sanitize';
 import prisma from '@/lib/prisma';
 
-const GITHUB_REPO = 'chaceclaborn/travel-manager-app';
-const FEEDBACK_LABEL = 'user-feedback';
-
-async function createGitHubIssue(feedbackId: string, message: string) {
-  const token = process.env.GITHUB_TOKEN;
-  if (!token) {
-    console.warn('GITHUB_TOKEN not set — skipping GitHub Issue creation');
-    return;
-  }
-
-  const title = `Feedback: ${message.slice(0, 80)}${message.length > 80 ? '…' : ''}`;
-  const body = [
-    `**Feedback ID:** \`${feedbackId}\``,
-    `**Submitted:** ${new Date().toISOString()}`,
-    '',
-    '---',
-    '',
-    message,
-  ].join('\n');
-
-  const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/issues`, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Accept': 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-    },
-    body: JSON.stringify({ title, body, labels: [FEEDBACK_LABEL] }),
-  });
-
-  if (!res.ok) {
-    const err = await res.text();
-    console.error('Failed to create GitHub Issue:', res.status, err);
-  }
-}
-
 export async function POST(request: NextRequest) {
   try {
     const rateLimited = rateLimit(request, 'sensitive');
@@ -61,8 +25,9 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    // Not copied to a GitHub issue: this repo is public, so that published
+    // people's private messages. The admin page and this email carry them.
     await Promise.allSettled([
-      createGitHubIssue(feedback.id, safeMessage),
       fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {

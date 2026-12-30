@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { getTripFilePaths } from '@/lib/travelmanager/trips';
+import { removeFilesQuietly } from '@/lib/travelmanager/file-storage';
 import { requireAuth } from '@/lib/travelmanager/auth';
 import { rateLimit } from '@/lib/rate-limit';
 import { validateUUID } from '@/lib/sanitize';
@@ -29,6 +31,8 @@ export async function POST(request: NextRequest) {
 
     // Transaction: verify ownership of every ID, then delete only those that belong to the user.
     // Using deleteMany with { userId } as a where clause ensures rows owned by other users are untouched.
+    const files = await getTripFilePaths(ids, user.id);
+
     const deleted = await prisma.$transaction(async (tx) => {
       const owned = await tx.trip.findMany({
         where: { id: { in: ids }, userId: user.id },
@@ -42,6 +46,8 @@ export async function POST(request: NextRequest) {
       });
       return result.count;
     });
+
+    await removeFilesQuietly(files);
 
     return NextResponse.json({ success: true, deleted });
   } catch (error) {
