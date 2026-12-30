@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { TMDocHeader, TMDocFooter } from '@/components/travelmanager/TMDocChrome';
+import { PolicyChangeSection } from '@/components/travelmanager/PolicyChangeSection';
 import {
   Database,
   Ban,
@@ -165,6 +166,8 @@ export default function PrivacyPolicyPage() {
             data we collect, why we collect it, and what your rights are.
           </p>
         </div>
+
+        <PolicyChangeSection />
 
         <div className="space-y-6">
           {sections.map(({ icon: Icon, title, paragraphs, items }) => (

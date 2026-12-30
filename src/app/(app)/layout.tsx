@@ -19,6 +19,7 @@ import { OfflineIndicator } from '@/components/travelmanager/OfflineIndicator';
 import { useAuth } from '@/lib/travelmanager/useAuth';
 import { useIsAdmin } from '@/lib/travelmanager/useIsAdmin';
 import { KEYBIND_DEFS, useKeybinds } from '@/lib/travelmanager/keybinds';
+import { PolicyNoticeBanner } from '@/components/travelmanager/PolicyNoticeBanner';
 import { AppUpdateGate } from '@/components/travelmanager/AppUpdateGate';
 import { installNativeApiFetchPatch } from '@/lib/travelmanager/native-fetch';
 
@@ -277,6 +278,7 @@ export default function TravelManagerLayout({
         <PushRegister />
         <AppUpdateGate />
         <NotificationOptInCard />
+        <PolicyNoticeBanner />
         <OfflineIndicator />
 
         {/* The document scrolls — deliberately NOT an inner scroll container.
