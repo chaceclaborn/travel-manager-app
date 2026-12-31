@@ -159,7 +159,7 @@ export default function PrivacyPolicyPage() {
       <div className="mx-auto max-w-3xl px-4 pb-8 sm:px-6">
         <TMDocHeader title="Privacy Policy" subtitle="Effective date: July 5, 2026" />
 
-        <div className="mb-6 rounded-xl bg-white p-6 shadow-sm">
+        <div className="mb-6 tm-card p-6">
           <p className="text-sm leading-relaxed text-slate-600">
             Travel Manager (&ldquo;the App&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is
             operated by Chace Claborn as an independent developer. This policy explains what
@@ -171,7 +171,7 @@ export default function PrivacyPolicyPage() {
 
         <div className="space-y-6">
           {sections.map(({ icon: Icon, title, paragraphs, items }) => (
-            <section key={title} className="rounded-xl bg-white p-6 shadow-sm">
+            <section key={title} className="tm-card p-6">
               <div className="mb-4 flex items-center gap-3">
                 <div className="flex size-9 items-center justify-center rounded-lg bg-amber-50">
                   <Icon className="size-5 text-amber-600" />

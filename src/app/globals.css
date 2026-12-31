@@ -50,7 +50,7 @@
 
 :root {
   --radius: 0.625rem;
-  --background: #F7F8FA;
+  --background: #EAF0FA;
   --foreground: #1E293B;
   --card: #FFFFFF;
   --card-foreground: #1E293B;
@@ -104,36 +104,36 @@
    ========================================================================== */
 @theme {
   /* Surfaces */
-  --color-tm-app: #F7F8FA;        /* app background */
+  --color-tm-app: #EAF0FA;        /* top of the backdrop; what overscroll reveals */
   --color-tm-surface: #FFFFFF;    /* cards, panels, table surfaces */
-  --color-tm-wash: #FBFCFD;       /* row hover, card header strips */
-  --color-tm-fill: #F1F4F8;       /* neutral tiles, chips, progress tracks */
+  --color-tm-wash: rgba(255, 255, 255, 0.6); /* row hover, card header strips */
+  --color-tm-fill: rgba(71, 96, 143, 0.09); /* neutral tiles, chips, progress tracks */
   --color-tm-canvas: #EDEFF3;     /* overview/canvas pages only */
 
   /* Lines. `line` is the card border; `control` is inputs/buttons; `hairline`
      is grid rules; `divider` is list-row rules; `strong` is hover/section. */
-  --color-tm-line: #E9EDF2;
-  --color-tm-control: #E4E8EE;
-  --color-tm-control-hover: #CBD3DE;
-  --color-tm-hairline: #EEF1F5;
-  --color-tm-divider: #F1F4F8;
-  --color-tm-strong: #DDE3EA;
+  --color-tm-line: rgba(84, 108, 152, 0.16);
+  --color-tm-control: rgba(84, 108, 152, 0.22);
+  --color-tm-control-hover: rgba(84, 108, 152, 0.42);
+  --color-tm-hairline: rgba(84, 108, 152, 0.13);
+  --color-tm-divider: rgba(84, 108, 152, 0.12);
+  --color-tm-strong: rgba(84, 108, 152, 0.24);
 
   /* Text ramp, darkest → lightest */
   --color-tm-ink: #0F172A;        /* headings, numbers, key values */
   --color-tm-body: #334155;       /* body copy */
   --color-tm-label: #475569;      /* labels */
-  --color-tm-muted: #64748B;      /* supporting text */
-  --color-tm-subtle: #8B94A5;     /* meta, captions, uppercase labels */
-  --color-tm-faint: #A6AEBC;      /* timestamps, disabled */
-  --color-tm-ghost: #C4CBD6;      /* chevrons, breadcrumb separators */
+  --color-tm-muted: #48566D;      /* supporting text */
+  --color-tm-subtle: #4D5A70;     /* meta, captions, uppercase labels */
+  --color-tm-faint: #5F6C82;      /* timestamps */
+  --color-tm-ghost: #8C98AC;      /* chevrons, separators: never text */
 
   /* Accent — reserved for the next trip, today, active state, accent numbers.
      Deliberately NOT the primary-action color; see --color-tm-action. */
   --color-tm-accent: #F59E0B;
   --color-tm-accent-hover: #FBBF24;
-  --color-tm-accent-text: #B45309;
-  --color-tm-accent-text-hover: #92400E;
+  --color-tm-accent-text: #9A4508;
+  --color-tm-accent-text-hover: #7C3606;
   --color-tm-accent-bg: #FEF6E7;
   --color-tm-accent-ring: #FDE9C8;
 
@@ -177,8 +177,8 @@
   --color-tm-danger-bg: #FEF2F2;
 
   /* Elevation */
-  --shadow-tm-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
-  --shadow-tm-card-hover: 0 2px 4px rgba(15, 23, 42, 0.04), 0 12px 28px -8px rgba(15, 23, 42, 0.12);
+  --shadow-tm-card: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(38, 61, 107, 0.05), 0 12px 32px -14px rgba(38, 61, 107, 0.2);
+  --shadow-tm-card-hover: inset 0 1px 0 #fff, 0 2px 4px rgba(38, 61, 107, 0.06), 0 20px 40px -14px rgba(38, 61, 107, 0.3);
   --shadow-tm-action: 0 1px 2px rgba(15, 23, 42, 0.2), 0 4px 12px -4px rgba(15, 23, 42, 0.3);
   --shadow-tm-control: 0 1px 2px rgba(15, 23, 42, 0.03);
   --shadow-tm-hero: 0 1px 2px rgba(15, 23, 42, 0.1), 0 16px 40px -16px rgba(11, 18, 32, 0.5);
@@ -206,9 +206,10 @@
 /* Frosted-glass surface for overlays and chrome (light theme). */
 @utility glass {
   background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(12px) saturate(1.4);
-  -webkit-backdrop-filter: blur(12px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(1.7);
+  backdrop-filter: blur(24px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 18px 44px -18px rgba(38, 61, 107, 0.38);
 }
 
 /* Sticky desktop top bar surface. Separate from `glass` because the top bar
@@ -217,9 +218,9 @@
    -webkit-backdrop-filter is required for iOS Safari / WKWebView (App-Store
    target), which Tailwind's arbitrary backdrop-* utilities don't guarantee. */
 @utility glass-topbar {
-  background: rgba(248, 250, 252, 0.72);
-  backdrop-filter: blur(14px) saturate(1.6);
-  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  background: rgba(234, 240, 250, 0.7);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  backdrop-filter: blur(20px) saturate(1.7);
 }
 
 /* Brand gradient text — use sparingly (hero headings, brand marks). */
@@ -240,11 +241,15 @@
    Anything used fewer than ~3 times stays as inline Tailwind.
    -------------------------------------------------------------------------- */
 
-/* Card: the default surface for every panel in the app. */
+/* Card: the default surface for every panel in the app.
+   Deliberately has no backdrop-filter. The page backdrop behind a card is
+   already a smooth gradient, so blurring it changes nothing visible, while a
+   list of 50 blurred layers drops frames in WKWebView. Blur is kept for the
+   few surfaces that content scrolls underneath (bars, sheets, menus). */
 @utility tm-card {
-  background: var(--color-tm-surface);
-  border: 1px solid var(--color-tm-line);
-  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.62));
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 20px;
   box-shadow: var(--shadow-tm-card);
 }
 
@@ -252,20 +257,20 @@
    the design uses elevation and border darkening only. */
 @utility tm-card-interactive {
   &:hover {
-    border-color: var(--color-tm-strong);
+    border-color: #fff;
     box-shadow: var(--shadow-tm-card-hover);
   }
 }
 
-/* Buttons. All share a 36px box; the `on-dark` pair is 34px per the hero spec. */
+/* Buttons. All share a 40px box. */
 @utility tm-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 9px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 9999px;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
@@ -301,7 +306,6 @@
 
 /* On-dark variants — hero panel and dark bands only. */
 @utility tm-btn-accent {
-  height: 34px;
   background: var(--color-tm-accent);
   color: var(--color-tm-nav);
   font-weight: 600;
@@ -310,22 +314,21 @@
 }
 
 @utility tm-btn-ghost-dark {
-  height: 34px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: var(--color-tm-on-dark);
   &:hover { background: rgba(255, 255, 255, 0.1); }
 }
 
-/* Square icon button, 34px. */
+/* Round icon button. */
 @utility tm-btn-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
-  border-radius: 9px;
+  border-radius: 9999px;
   border: 1px solid var(--color-tm-control);
   background: var(--color-tm-surface);
   color: var(--color-tm-muted);
@@ -337,9 +340,9 @@
 /* Text input / select. The focus ring is the one place accent is used on a
    control — it marks "active", consistent with the accent's reserved meaning. */
 @utility tm-input {
-  height: 38px;
+  height: 42px;
   width: 100%;
-  border-radius: 9px;
+  border-radius: 12px;
   border: 1px solid var(--color-tm-control);
   background: var(--color-tm-surface);
   padding: 0 12px;
@@ -372,7 +375,7 @@
   gap: 2px;
   height: 36px;
   padding: 3px;
-  border-radius: 9px;
+  border-radius: 9999px;
   border: 1px solid var(--color-tm-control);
   background: var(--color-tm-surface);
   box-shadow: var(--shadow-tm-control);
@@ -383,8 +386,8 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  padding: 0 13px;
-  border-radius: 6px;
+  padding: 0 14px;
+  border-radius: 9999px;
   font-size: 12px;
   font-weight: 500;
   color: var(--color-tm-muted);
@@ -402,12 +405,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 13px;
+  height: 36px;
+  padding: 0 14px;
   border-radius: 9999px;
-  border: 1px solid var(--color-tm-control);
-  background: var(--color-tm-surface);
-  font-size: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-tm-muted);
   white-space: nowrap;
@@ -464,7 +467,7 @@
 /* Loading skeleton. Reproduces the real layout so nothing reflows on load. */
 @utility tm-skeleton {
   border-radius: 5px;
-  background: linear-gradient(90deg, #F1F4F8 8%, #E7EBF1 18%, #F1F4F8 33%);
+  background: linear-gradient(90deg, rgba(255,255,255,.55) 8%, rgba(255,255,255,.85) 18%, rgba(255,255,255,.55) 33%);
   background-size: 800px 100%;
   animation: var(--animate-tm-shimmer);
 }
@@ -479,21 +482,16 @@
   }
 }
 
-/* Navy mobile tab bar — the phone's counterpart to the desktop sidebar, so the
-   app's chrome reads as one dark frame on both form factors. */
-@utility tm-tabbar-dark {
-  background: rgba(11, 18, 32, 0.94);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-}
+/* Space the floating tab bar takes at the bottom of a phone screen. */
+:root { --tm-tabbar-space: calc(64px + max(12px, var(--safe-area-bottom))); }
 
 /* Mobile bottom tab bar surface (and the detail-screen action footer). */
 @utility tm-tabbar {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  border-top: 1px solid rgba(226, 232, 240, 0.8);
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(24px) saturate(1.7);
+  backdrop-filter: blur(24px) saturate(1.7);
+  border-top: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 -10px 30px -16px rgba(38, 61, 107, 0.3);
 }
 
 /* Faint blueprint grid for hero / empty-state backdrops. */
@@ -504,19 +502,17 @@
   background-size: 32px 32px;
 }
 
-/* The dark "Up next" hero. Three layers: base gradient, a 36px rule grid, and
-   an amber glow bled off the top-right corner. The decorative layers are
-   painted here rather than as DOM nodes so the hero stays one element. */
+/* The "Up next" hero: a dusk sky, warm at the horizon. The one saturated
+   surface in the app, so the next trip is always the first thing you see. */
 @utility tm-hero {
   position: relative;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
   background:
-    radial-gradient(380px circle at calc(100% + 80px) -120px, rgba(245, 158, 11, 0.14), transparent 65%),
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 36px 36px,
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 36px 36px,
-    linear-gradient(120deg, #0B1220 0%, #101B31 60%, #13223D 100%);
-  box-shadow: var(--shadow-tm-hero);
+    radial-gradient(120% 90% at 100% 115%, rgba(251, 176, 84, 0.85), rgba(214, 112, 98, 0.5) 32%, transparent 62%),
+    linear-gradient(155deg, #12264F 0%, #234A8A 52%, #3A5F9E 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 24px 48px -22px rgba(24, 48, 98, 0.65);
 }
 
 @layer base {
@@ -543,10 +539,34 @@
   }
   body {
     @apply text-foreground antialiased;
-    background: var(--background);
+    background: var(--color-tm-app);
     min-height: 100vh;
     /* clip, not hidden — see the html rule above (keeps sticky working). */
     overflow-x: clip;
+  }
+}
+
+/* The sky behind the glass. A fixed pseudo-element rather than
+   `background-attachment: fixed`, which iOS repaints on every scroll frame. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 88% 12%, rgba(160, 188, 255, 0.55), transparent 70%),
+    radial-gradient(55% 45% at 5% 55%, rgba(150, 214, 238, 0.5), transparent 70%),
+    radial-gradient(75% 50% at 95% 100%, rgba(255, 205, 150, 0.6), transparent 70%),
+    linear-gradient(180deg, #EAF0FA 0%, #E3EBF9 45%, #F3ECEC 100%);
+}
+
+/* Glass is a preference, not a requirement: solid surfaces on request. */
+@media (prefers-reduced-transparency: reduce) {
+  .tm-card, .glass, .glass-topbar, .tm-tabbar, .tm-sticky-header {
+    background: #fff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 
@@ -607,7 +627,9 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--color-tm-app);
+  background: rgba(234, 240, 250, 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  backdrop-filter: blur(20px) saturate(1.7);
   box-shadow: 0 -120px 0 var(--color-tm-app);
 }
 

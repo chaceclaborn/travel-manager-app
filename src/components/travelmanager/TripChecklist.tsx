@@ -199,13 +199,16 @@ export function TripChecklist({ tripId }: TripChecklistProps) {
                 animate="visible"
                 exit="exit"
                 layout
-                className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors duration-200 ${
-                  item.checked ? 'bg-slate-50/80' : 'hover:bg-slate-50'
+                className={`group flex items-center gap-3 rounded-[14px] px-3 py-2.5 transition-colors duration-200 ${
+                  item.checked ? 'bg-tm-fill/60' : 'hover:bg-white/70'
                 }`}
               >
                 <button
                   onClick={() => toggleItem(item)}
-                  className="flex-shrink-0 transition-transform duration-200 active:scale-90"
+                  role="checkbox"
+                  aria-checked={item.checked}
+                  aria-label={item.label}
+                  className="-m-2 flex-shrink-0 p-2 transition-transform duration-200 active:scale-90"
                 >
                   <AnimatePresence mode="wait" initial={false}>
                     {item.checked ? (
@@ -258,14 +261,16 @@ export function TripChecklist({ tripId }: TripChecklistProps) {
                 )}
                 <button
                   onClick={() => startEditLabel(item)}
-                  className="flex-shrink-0 rounded-md p-1 text-slate-300 opacity-0 transition-all duration-200 hover:bg-amber-50 hover:text-amber-500 group-hover:opacity-100"
+                  className="flex-shrink-0 rounded-md p-2 text-tm-ghost md:opacity-0 md:focus-visible:opacity-100 transition-all duration-200 hover:bg-amber-50 hover:text-amber-500 group-hover:opacity-100"
                   title="Edit label"
+                  aria-label={`Edit ${item.label}`}
                 >
                   <Pencil className="size-3.5" />
                 </button>
                 <button
                   onClick={() => deleteItem(item.id)}
-                  className="flex-shrink-0 rounded-md p-1 text-slate-300 opacity-0 transition-all duration-200 hover:bg-red-50 hover:text-red-400 group-hover:opacity-100"
+                  aria-label={`Remove ${item.label}`}
+                  className="flex-shrink-0 rounded-md p-2 text-tm-ghost md:opacity-0 md:focus-visible:opacity-100 transition-all duration-200 hover:bg-red-50 hover:text-red-400 group-hover:opacity-100"
                 >
                   <X className="size-4" />
                 </button>
@@ -284,7 +289,7 @@ export function TripChecklist({ tripId }: TripChecklistProps) {
             if (e.key === 'Enter' && newLabel.trim()) addItem(newLabel);
           }}
           placeholder="Add an item..."
-          className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 placeholder:text-slate-400 transition-colors duration-200 focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
+          className="flex-1 rounded-[14px] border border-slate-200 bg-white/80 px-3 py-2 text-sm text-slate-700 placeholder:text-slate-400 transition-colors duration-200 focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
           disabled={adding}
         />
         <Button

@@ -43,7 +43,7 @@ export function UsageInsights() {
   const totalSessions = sessions.ios + sessions.web;
 
   return (
-    <div className="bg-white rounded-xl shadow-sm p-5 ring-1 ring-slate-100">
+    <div className="tm-card p-5">
       <div className="flex items-center gap-2 mb-4">
         <BarChart2 className="size-5 text-amber-500" />
         <h2 className="text-lg font-semibold text-slate-800">Usage Insights</h2>

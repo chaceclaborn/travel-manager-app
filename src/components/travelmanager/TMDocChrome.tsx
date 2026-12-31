@@ -19,8 +19,8 @@ import { TMTabBar } from '@/components/travelmanager/TMTabBar';
  * themselves stay server components and keep exporting `metadata`.
  */
 
-/** Height of the fixed tab bar, mirrored from TMTabBar's own padding. */
-const TAB_BAR_SPACE = 'calc(54px + max(8px, var(--safe-area-bottom)))';
+/** Height of the floating tab bar, defined once in globals.css. */
+const TAB_BAR_SPACE = 'var(--tm-tabbar-space)';
 
 export function TMDocHeader({
   title,
@@ -49,7 +49,7 @@ export function TMDocHeader({
   return (
     <>
       <div
-        className="sticky top-0 z-30 -mx-4 border-b border-tm-line bg-tm-app/95 px-4 backdrop-blur-md sm:-mx-6 sm:px-6"
+        className="sticky top-0 z-30 -mx-4 border-b border-tm-line glass-topbar px-4 sm:-mx-6 sm:px-6"
         style={{ paddingTop: 'calc(var(--safe-area-top) + 10px)', paddingBottom: '10px' }}
       >
         <Link

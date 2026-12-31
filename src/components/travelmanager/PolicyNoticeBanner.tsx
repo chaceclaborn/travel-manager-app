@@ -37,7 +37,7 @@ export function PolicyNoticeBanner() {
     <div
       role="region"
       aria-label="Privacy policy notice"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(66px+max(8px,var(--safe-area-bottom)))] z-[205] flex justify-center px-4 md:bottom-6 md:left-[248px]"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(12px+var(--tm-tabbar-space))] z-[205] flex justify-center px-4 md:bottom-6 md:left-[248px]"
     >
       <div className="pointer-events-auto flex w-full max-w-lg items-start gap-3 rounded-2xl bg-white p-4 shadow-2xl ring-1 ring-slate-900/10">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">

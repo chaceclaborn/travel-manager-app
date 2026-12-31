@@ -1,5 +1,6 @@
 'use client';
 
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Settings, ShieldCheck } from 'lucide-react';
@@ -37,21 +38,21 @@ function NavItem({
       onClick={onNavigate}
       aria-current={isActive ? 'page' : undefined}
       data-track={track}
-      className={`group flex items-center gap-[11px] rounded-[8px] px-2.5 py-2 outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 ${
-        isActive ? 'bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]' : 'hover:bg-white/[0.06]'
+      className={`group flex items-center gap-[11px] rounded-[12px] px-2.5 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 ${
+        isActive ? 'bg-white/80 shadow-tm-card' : 'hover:bg-white/50'
       }`}
     >
-      <Icon className={`size-4 shrink-0 ${isActive ? 'text-tm-accent-hover' : 'text-tm-nav-icon'}`} />
+      <Icon className={`size-4 shrink-0 ${isActive ? 'text-tm-accent-text' : 'text-tm-muted'}`} />
       <span
         className={`flex-1 truncate text-[13px] font-medium ${
-          isActive ? 'text-white' : 'text-tm-nav-text group-hover:text-white'
+          isActive ? 'text-tm-ink' : 'text-tm-body group-hover:text-tm-ink'
         }`}
       >
         {label}
       </span>
       {/* A power-user affordance, not decoration — dimmed so it reads as a
           footnote on the row rather than a second label. */}
-      <kbd className="ml-auto hidden select-none font-mono text-[10px] font-normal text-tm-nav-kbd lg:inline-block">
+      <kbd className="ml-auto hidden select-none font-mono text-[10px] font-normal text-tm-ghost group-hover:lg:inline-block">
         {shortcut}
       </kbd>
     </Link>
@@ -75,9 +76,12 @@ export function TMSidebar({ isAdmin, onNavigate }: { isAdmin?: boolean; onNaviga
   return (
     <>
       <nav className="flex flex-1 flex-col gap-px overflow-y-auto px-3 py-2">
-        {visibleItems.map(({ key, href, label, icon, shortcut, track }) => (
+        {visibleItems.map(({ key, href, label, icon, shortcut, track, group }, i) => (
+          <Fragment key={href}>
+            {group && group !== visibleItems[i - 1]?.group && (
+              <p className="tm-label-micro px-2.5 pb-1 pt-4">{group}</p>
+            )}
           <NavItem
-            key={href}
             href={href}
             label={label}
             icon={icon}
@@ -86,10 +90,11 @@ export function TMSidebar({ isAdmin, onNavigate }: { isAdmin?: boolean; onNaviga
             track={track}
             onNavigate={onNavigate}
           />
+          </Fragment>
         ))}
       </nav>
 
-      <div className="flex flex-col gap-px border-t border-white/[0.06] p-3">
+      <div className="flex flex-col gap-px border-t border-tm-divider p-3">
         {bottomNavItems.map(({ href, label, icon, shortcut, track }) => (
           <NavItem
             key={href}

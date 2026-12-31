@@ -497,7 +497,7 @@ export default function SettingsPage() {
                 value={homeQuery}
                 onChange={(e) => handleHomeInputChange(e.target.value)}
                 onFocus={() => { if (homeResults.length > 0) setHomeSearchOpen(true); }}
-                placeholder="Search for your home city..."
+                placeholder="Home city"
                 className="pr-8 h-[42px] rounded-[11px]"
                 autoComplete="off"
                 aria-label="Search home city"
@@ -571,7 +571,7 @@ export default function SettingsPage() {
         </p>
 
         {/* On the bar, in order — drag a row to rearrange. */}
-        <h3 className="tm-label-upper mb-1">On the bar &middot; drag to reorder</h3>
+        <h3 className="tm-label-upper mb-1">On the bar</h3>
         <TMReorderList
           items={tabKeys
             .map((k) => TABBABLE_NAV_ITEMS.find((i) => i.key === k))
@@ -614,7 +614,7 @@ export default function SettingsPage() {
           <>
             <h3 className="tm-label-upper mb-2 mt-5">Under More</h3>
             <div className="divide-y divide-tm-divider">
-              {offTabItems.map(({ key, label, icon: Icon, description }) => (
+              {offTabItems.map(({ key, label, icon: Icon }) => (
                 <div key={key} className="flex items-center gap-3 py-2.5">
                   <span className="w-4 shrink-0" />
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-tm-fill">
@@ -622,7 +622,6 @@ export default function SettingsPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-medium text-tm-ink">{label}</p>
-                    <p className="truncate text-[12px] text-tm-subtle">{description}</p>
                   </div>
                   <button
                     type="button"
@@ -669,7 +668,7 @@ export default function SettingsPage() {
           </TMInfoHint>
         </p>
         <div className="divide-y divide-slate-100">
-          {TOGGLEABLE_NAV_ITEMS.map(({ key, label, icon: Icon, description }) => {
+          {TOGGLEABLE_NAV_ITEMS.map(({ key, label, icon: Icon }) => {
             const visible = !isHidden(key);
             return (
               <div key={key} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
@@ -678,7 +677,6 @@ export default function SettingsPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className={`text-sm font-medium ${visible ? 'text-slate-800' : 'text-slate-400'}`}>{label}</p>
-                  {description && <p className="text-xs text-slate-400 truncate">{description}</p>}
                 </div>
                 <NavToggle
                   checked={visible}
@@ -818,7 +816,7 @@ export default function SettingsPage() {
           <div>
             <h3 className="text-sm font-medium text-slate-700 mb-1">Export Data</h3>
             <p className="text-xs text-slate-500 mb-3">
-              Download all your trips, vendors, clients, and account data as a JSON file.
+              Everything in your account, as a JSON file.
             </p>
             <Button
               onClick={handleExportData}
@@ -838,7 +836,7 @@ export default function SettingsPage() {
           <div className="border-t border-slate-100 pt-5">
             <h3 className="text-sm font-medium text-slate-700 mb-1">Download Summary</h3>
             <p className="text-xs text-slate-500 mb-3">
-              Get a PDF summary of your trip activity for a specific time period, including destinations, budgets, and vendor usage.
+              A PDF of your trips, budgets and vendors.
             </p>
             <div className="flex flex-wrap gap-2">
               {[
@@ -902,7 +900,7 @@ export default function SettingsPage() {
       </motion.div>
 
       {/* Danger Zone */}
-      <motion.div variants={item} className="rounded-2xl bg-white p-[22px] shadow-card border border-red-200">
+      <motion.div variants={item} className="tm-card p-[22px] !border-red-200">
         <div className="flex items-center gap-2 mb-4">
           <Trash2 className="size-[18px] text-red-600" />
           <h2 className="text-base font-semibold text-red-600">Danger Zone</h2>

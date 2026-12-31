@@ -22,8 +22,8 @@ test.beforeEach(async ({ page }) => {
   await page.waitForURL(/\/$/, { timeout: 15_000 });
 });
 
-test('dashboard loads with stats after sign-in', async ({ page }) => {
-  await expect(page.getByText('Total Trips')).toBeVisible();
+test('dashboard loads after sign-in', async ({ page }) => {
+  await expect(page.getByRole('heading', { name: /good (morning|afternoon|evening)/i })).toBeVisible();
 });
 
 test('command palette opens and searches', async ({ page }) => {

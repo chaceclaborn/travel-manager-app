@@ -81,6 +81,17 @@ export function formatDateShort(date: Date | string | null | undefined): string 
   });
 }
 
+/** "Jan 14, 2027", "Jan 12 – Jan 17, 2027" or "Dec 30, 2026 – Jan 2, 2027". */
+export function formatDateRange(
+  start: Date | string | null | undefined,
+  end: Date | string | null | undefined
+): string | null {
+  const from = formatDate(start);
+  const to = formatDate(end);
+  if (!from || !to || from === to) return from;
+  return from.slice(-4) === to.slice(-4) ? `${formatDateShort(start)} – ${to}` : `${from} – ${to}`;
+}
+
 /** Format an ISO date string as "Monday, March 15, 2024" for section headings. */
 export function formatDateHeading(date: string | null | undefined): string {
   if (!date) return '';

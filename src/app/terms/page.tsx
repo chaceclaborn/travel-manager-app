@@ -136,7 +136,7 @@ export default function TermsOfServicePage() {
       <div className="mx-auto max-w-3xl px-4 pb-8 sm:px-6">
         <TMDocHeader title="Terms of Service" subtitle="Effective date: April 6, 2026" />
 
-        <div className="mb-6 rounded-xl bg-white p-6 shadow-sm">
+        <div className="mb-6 tm-card p-6">
           <p className="text-sm leading-relaxed text-slate-600">
             Welcome to Travel Manager. By creating an account or using the app, you agree to
             these terms. Please read them &mdash; they&rsquo;re short. These terms work alongside
@@ -150,7 +150,7 @@ export default function TermsOfServicePage() {
 
         <div className="space-y-6">
           {sections.map(({ icon: Icon, title, paragraphs, items }) => (
-            <section key={title} className="rounded-xl bg-white p-6 shadow-sm">
+            <section key={title} className="tm-card p-6">
               <div className="mb-4 flex items-center gap-3">
                 <div className="flex size-9 items-center justify-center rounded-lg bg-amber-50">
                   <Icon className="size-5 text-amber-600" />

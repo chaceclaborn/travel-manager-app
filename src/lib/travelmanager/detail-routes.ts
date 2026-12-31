@@ -33,6 +33,12 @@ export function detailHref(entity: DetailEntity, id: string): string {
   return detailHrefFor(isNativePlatform(), entity, id);
 }
 
+/** Href for one tab of a trip, e.g. its checklist. */
+export function tripTabHref(id: string, tab: string): string {
+  const href = detailHref('trips', id);
+  return `${href}${href.includes('?') ? '&' : '?'}tab=${tab}`;
+}
+
 /**
  * Rewrite an internal deep link (push notification payload, share URL path)
  * to a route that exists on the current platform. The server always sends

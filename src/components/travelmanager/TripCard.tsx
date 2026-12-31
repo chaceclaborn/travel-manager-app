@@ -14,7 +14,7 @@ import { DatePicker } from '@/components/travelmanager/DatePicker';
 import { useTMToast } from '@/components/travelmanager/TMToast';
 import { TMDeleteDialog } from '@/components/travelmanager/TMDeleteDialog';
 import { statusPalette, tripCode } from '@/lib/travelmanager/design';
-import { formatDate, formatDateDisplay } from '@/lib/date-utils';
+import { formatDateRange } from '@/lib/date-utils';
 
 interface TripCardProps {
   /** Marks this as the next departing trip — inverts the code tile. */
@@ -185,7 +185,7 @@ export function TripCard({ trip, onSaved, onDeleted, isNext = false }: TripCardP
   }
 
   const dateLine = trip.startDate && trip.endDate
-    ? `${formatDateDisplay(trip.startDate)} – ${formatDate(trip.endDate)}`
+    ? formatDateRange(trip.startDate, trip.endDate)
     : 'Dates not set';
 
   // Inline edit and delete act on the whole trip, so they belong to its owner.
@@ -236,10 +236,10 @@ export function TripCard({ trip, onSaved, onDeleted, isNext = false }: TripCardP
             onto extra lines. Folding them into a single meta line under the
             title lets the title use the full width AND makes the row shorter —
             roughly 70px instead of 100. */}
-        <div className="flex items-center gap-2.5 px-3 py-2.5 md:hidden">
-          <TMCodeTile code={code} size={34} highlight={isNext} />
+        <div className="flex items-center gap-3 px-3.5 py-3.5 md:hidden">
+          <TMCodeTile code={code} size={40} highlight={isNext} />
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-[14px] font-semibold leading-[1.25] text-tm-ink">{trip.title}</p>
+            <p className="line-clamp-2 text-[15px] font-semibold leading-[1.25] text-tm-ink">{trip.title}</p>
             <p className="mt-1 flex items-center gap-1.5 truncate text-[12px] text-tm-subtle tm-nums">
               <span
                 className="size-[6px] shrink-0 rounded-full"

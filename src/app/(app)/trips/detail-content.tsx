@@ -1,11 +1,12 @@
 'use client';
-import { detailHref } from '@/lib/travelmanager/detail-routes';
+import { detailHref, tripTabHref } from '@/lib/travelmanager/detail-routes';
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
+  LayoutGrid,
   MapPin,
   Calendar,
   DollarSign,
@@ -18,7 +19,6 @@ import {
   Plane,
   Car,
   Briefcase,
-  TreePalm,
   HeartHandshake,
   Users,
   Paperclip,
@@ -53,7 +53,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { TMPageShell, TMBackRow, TMActionFooter } from '@/components/travelmanager/TMPageShell';
+import { TMPageShell, TMBackRow } from '@/components/travelmanager/TMPageShell';
 import { TMCodeTile, TMChip } from '@/components/travelmanager/TMPrimitives';
 import { tripCode } from '@/lib/travelmanager/design';
 import { TripWeatherWidget } from '@/components/travelmanager/TripWeatherWidget';
@@ -85,30 +85,26 @@ import { TripChecklist } from '@/components/travelmanager/TripChecklist';
 import { TripJournal } from '@/components/travelmanager/TripJournal';
 import { TripPhotos } from '@/components/travelmanager/TripPhotos';
 import { TripCollaborators } from '@/components/travelmanager/TripCollaborators';
+import { TripReadiness } from '@/components/travelmanager/TripReadiness';
+import { phaseLabel, tripPhase, tripReadiness, type ReadinessKey } from '@/lib/travelmanager/trip-progress';
 import { useTMToast } from '@/components/travelmanager/TMToast';
 import { useDeleteEntity } from '@/lib/travelmanager/useDeleteEntity';
-import { formatDateShort, toDateTimeInputValue } from '@/lib/date-utils';
+import { formatDateRange, toDateTimeInputValue, toLocalDateString } from '@/lib/date-utils';
 import { nativeShare } from '@/lib/native/share';
 import { downloadAndShare } from '@/lib/native/download';
 import { isNativePlatform } from '@/lib/mobile-auth';
 import { WEB_ORIGIN } from '@/lib/travelmanager/native-fetch';
 import { removePhotosForTrip } from '@/lib/photos/store';
 
-const statusOrder = ['DRAFT', 'PLANNED', 'IN_PROGRESS', 'COMPLETED'];
-const statusLabels: Record<string, string> = {
-  DRAFT: 'Draft',
-  PLANNED: 'Planned',
-  IN_PROGRESS: 'In Progress',
-  COMPLETED: 'Completed',
-};
-
+// Most used first: on a phone only the first few fit without scrolling.
 const tabConfig = [
+  { value: 'overview', label: 'Overview', icon: LayoutGrid },
   { value: 'itinerary', label: 'Itinerary', icon: Plane },
-  { value: 'people', label: 'People', icon: Users },
-  { value: 'attachments', label: 'Attachments', icon: Paperclip },
-  { value: 'expenses', label: 'Expenses', icon: Receipt },
   { value: 'bookings', label: 'Bookings', icon: BookOpen },
   { value: 'checklist', label: 'Checklist', icon: CheckSquare },
+  { value: 'expenses', label: 'Expenses', icon: Receipt },
+  { value: 'people', label: 'People', icon: Users },
+  { value: 'attachments', label: 'Files', icon: Paperclip },
   { value: 'journal', label: 'Journal', icon: BookText },
   { value: 'photos', label: 'Photos', icon: Images },
 ];
@@ -129,6 +125,13 @@ const staggerItem = {
   initial: { opacity: 0, y: 12 },
   animate: { opacity: 1, y: 0 },
 };
+
+/** Nine tabs do not fit a phone, so bring the open one into view. */
+function scrollTabIntoView(el: HTMLButtonElement | null) {
+  const list = el?.parentElement;
+  if (!el || !list) return;
+  list.scrollTo({ left: el.offsetLeft - (list.clientWidth - el.clientWidth) / 2 });
+}
 
 function TabError({ onRetry }: { onRetry: () => void }) {
   return (
@@ -190,7 +193,24 @@ export default function TripDetailContent({ id }: { id: string }) {
   const [saving, setSaving] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
   const [exporting, setExporting] = useState<'ical' | 'report' | null>(null);
-  const [activeTab, setActiveTab] = useState('itinerary');
+  const [activeTab, setActiveTab] = useState(() => {
+    // ?tab= lets other pages link straight to a section, and survives a refresh.
+    const wanted = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('tab');
+    return tabConfig.some((t) => t.value === wanted) ? (wanted as string) : 'overview';
+  });
+  // Set by the readiness list: open the destination tab with its form ready.
+  const [startWith, setStartWith] = useState<ReadinessKey | null>(null);
+  const [bookings, setBookings] = useState<Array<{ type: string; status?: string | null }> | null>(null);
+  const [checklistCount, setChecklistCount] = useState<number | null>(null);
+
+  const openTab = useCallback(
+    (tab: string, start: ReadinessKey | null = null) => {
+      setStartWith(start);
+      setActiveTab(tab);
+      window.history.replaceState({}, '', tab === 'overview' ? detailHref('trips', id) : tripTabHref(id, tab));
+    },
+    [id]
+  );
 
   /**
    * Export the trip as a calendar file or a PDF. On web this is the same
@@ -382,13 +402,42 @@ export default function TripDetailContent({ id }: { id: string }) {
   useEffect(() => {
     fetchTrip();
     fetchItinerary();
+  }, [fetchTrip, fetchItinerary]);
+
+  // Contacts load only when a tab that shows them opens. Loading everything up
+  // front cost 14 requests per visit, enough for a few quick page views to
+  // reach the API's per-minute limit and show error screens.
+  const contactsLoaded = useRef(false);
+  useEffect(() => {
+    if (contactsLoaded.current || (activeTab !== 'people' && activeTab !== 'itinerary')) return;
+    contactsLoaded.current = true;
     fetchTripVendors();
     fetchTripClients();
     fetchTripFriends();
     fetchAllVendors();
     fetchAllClients();
     fetchAllFriends();
-  }, [fetchTrip, fetchItinerary, fetchTripVendors, fetchTripClients, fetchTripFriends, fetchAllVendors, fetchAllClients, fetchAllFriends]);
+  }, [activeTab, fetchTripVendors, fetchTripClients, fetchTripFriends, fetchAllVendors, fetchAllClients, fetchAllFriends]);
+
+  // What the readiness list needs, refreshed each time Overview opens so a
+  // booking just added is ticked off. On failure the list stays hidden.
+  useEffect(() => {
+    if (activeTab !== 'overview') return;
+    const controller = new AbortController();
+    const load = async (path: string) => {
+      const res = await fetch(`/api/trips/${id}/${path}`, { signal: controller.signal });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    };
+    Promise.all([load('bookings'), load('checklists')])
+      .then(([b, c]) => {
+        setBookings(b);
+        setChecklistCount(c.length);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [activeTab, id]);
 
   // Auto-open edit mode if ?edit=true is in the URL (from trip card edit button)
   useEffect(() => {
@@ -612,28 +661,6 @@ export default function TripDetailContent({ id }: { id: string }) {
     }
   };
 
-  const tripProgress = useMemo(() => {
-    if (!trip) return 0;
-    if (trip.status === 'CANCELLED') return 0;
-    const idx = statusOrder.indexOf(trip.status);
-    if (idx === -1) return 0;
-    return ((idx + 1) / statusOrder.length) * 100;
-  }, [trip]);
-
-  const daysInfo = useMemo(() => {
-    if (!trip?.startDate || !trip?.endDate) return null;
-    const start = new Date(trip.startDate);
-    const end = new Date(trip.endDate);
-    const total = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-    const now = new Date();
-    const elapsed = Math.ceil((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-    const remaining = Math.ceil((end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-    // Days until departure — what the progress bar reports for a trip that
-    // hasn't started yet, where "remaining" would be misleading.
-    const until = Math.max(0, Math.ceil((start.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
-    return { total, elapsed, remaining, until };
-  }, [trip]);
-
   if (loading) {
     return (
       <TMPageShell width={1120}>
@@ -698,6 +725,119 @@ export default function TripDetailContent({ id }: { id: string }) {
   // work-trip concern, so those panels only render on work trips (any
   // existing links are kept, just not shown).
   const isWorkTrip = trip.tripType === 'WORK';
+  const phase = tripPhase(trip, toLocalDateString(new Date()));
+  const when = phaseLabel(phase);
+  const readiness =
+    canEdit && phase.kind !== 'past' && bookings && checklistCount !== null
+      ? tripReadiness({ ...trip, bookings, checklistCount, itineraryCount: itinerary.length })
+      : null;
+  const startStep = (key: ReadinessKey) => {
+    if (key === 'dates') setEditing(true);
+    else if (key === 'plans') openTab('itinerary', key);
+    else if (key === 'checklist') openTab('checklist');
+    else openTab('bookings', key);
+  };
+
+  // Shown in the phone's top bar and in the desktop header card.
+  const moreMenu = isOwner && (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          className="tm-btn-icon size-10 p-0"
+          aria-label="More actions"
+        >
+          {duplicating ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <MoreHorizontal className="size-4" />
+          )}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-52">
+        {/* Everything in this menu is owner-only. Duplicate forks
+            the trip into the actor's account as an unrevocable
+            copy; the PDF report embeds full vendor contact details;
+            Delete cascades every child row. */}
+        {isOwner && (
+        <DropdownMenuItem
+          disabled={duplicating}
+          onClick={async () => {
+            if (duplicating) return;
+            setDuplicating(true);
+            try {
+              const res = await fetch(`/api/trips/${id}/duplicate`, { method: 'POST' });
+              if (!res.ok) throw new Error();
+              const newTrip = await res.json();
+              showToast('Trip duplicated');
+              router.push(detailHref('trips', newTrip.id));
+            } catch {
+              showToast('Failed to duplicate trip', 'error');
+            } finally {
+              setDuplicating(false);
+            }
+          }}
+        >
+          <Copy />
+          Duplicate trip
+        </DropdownMenuItem>
+        )}
+        {/* Export is owner-only — the PDF embeds full vendor contact
+            details and the API enforces 'owner' — but it now works on
+            BOTH platforms. Web navigates to the API URL and lets the
+            browser download it; native fetches the bytes over the
+            Bearer channel and hands them to the iOS share sheet (see
+            lib/native/download.ts for why window.open cannot work
+            inside the Capacitor shell). Print stays web-only:
+            window.print() is a genuine no-op in WKWebView, and the
+            share sheet already offers Print for the exported PDF. */}
+        {isOwner && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="text-xs font-medium uppercase tracking-wider text-slate-400">
+              Export
+            </DropdownMenuLabel>
+            <DropdownMenuItem
+              disabled={exporting !== null}
+              onSelect={(e) => {
+                e.preventDefault();
+                void runExport('ical');
+              }}
+            >
+              <Download />
+              {exporting === 'ical' ? 'Preparing…' : 'Add to calendar (.ics)'}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={exporting !== null}
+              onSelect={(e) => {
+                e.preventDefault();
+                void runExport('report');
+              }}
+            >
+              <FileDown />
+              {exporting === 'report' ? 'Preparing…' : 'PDF report'}
+            </DropdownMenuItem>
+            {!isNativePlatform() && (
+              <DropdownMenuItem onClick={() => window.print()}>
+                <Printer />
+                Print
+              </DropdownMenuItem>
+            )}
+          </>
+        )}
+        {isOwner && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
+              <Trash2 />
+              Delete trip
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 
   return (
     <TMPageShell width={1120}>
@@ -706,9 +846,17 @@ export default function TripDetailContent({ id }: { id: string }) {
         section="Trips"
         action={
           canEdit ? (
-            <button type="button" onClick={() => setEditing(true)} className="tm-btn-icon size-8" aria-label="Edit trip">
-              <Pencil className="size-4" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => setEditing(true)} className="tm-btn-icon" aria-label="Edit trip">
+                <Pencil className="size-4" />
+              </button>
+              {isOwner && (
+                <button type="button" onClick={() => setShareOpen(true)} className="tm-btn-icon" aria-label="Share trip">
+                  <Share2 className="size-4" />
+                </button>
+              )}
+              {moreMenu}
+            </div>
           ) : undefined
         }
       />
@@ -745,7 +893,7 @@ export default function TripDetailContent({ id }: { id: string }) {
             transition={{ duration: 0.4 }}
             className="tm-card px-4 py-4 md:px-7 md:py-6"
           >
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               {/* Left: Trip info */}
               <div className="flex min-w-0 flex-1 items-start gap-3 md:gap-4">
                 {/* A dark code tile anchors the record the same way it anchors
@@ -758,10 +906,16 @@ export default function TripDetailContent({ id }: { id: string }) {
                       {trip.title}
                     </h1>
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                      <TMStatusBadge status={trip.status} variant="pill" />
-                      <TMChip icon={trip.tripType === 'WORK' ? Briefcase : TreePalm}>
-                        {trip.tripType === 'WORK' ? 'Work' : 'Personal'}
-                      </TMChip>
+                      {when && (
+                        <span className="rounded-full bg-tm-accent-bg px-2.5 py-1 text-[12px] font-semibold text-tm-accent-text tm-nums">
+                          {when}
+                        </span>
+                      )}
+                      {/* "In 5 days" already says it's planned. */}
+                      {(!when || !['PLANNED', 'IN_PROGRESS'].includes(trip.status)) && (
+                        <TMStatusBadge status={trip.status} variant="pill" />
+                      )}
+                      {isWorkTrip && <TMChip icon={Briefcase}>Work</TMChip>}
                     </div>
                   </div>
 
@@ -780,11 +934,7 @@ export default function TripDetailContent({ id }: { id: string }) {
                     {trip.startDate && trip.endDate ? (
                       <span className="flex items-center gap-1.5 tm-nums">
                         <Calendar className="size-3.5 text-tm-faint" aria-hidden="true" />
-                        {formatDateShort(trip.startDate)} &ndash; {formatDateShort(trip.endDate)}
-                        {trip.endDate ? `, ${new Date(trip.endDate).getUTCFullYear()}` : ''}
-                        <span className="rounded-[5px] bg-tm-fill px-1.5 py-0.5 font-mono text-[10px] font-semibold text-tm-label">
-                          {daysInfo?.total}d
-                        </span>
+                        {formatDateRange(trip.startDate, trip.endDate)}
                       </span>
                     ) : (
                       <span className="flex items-center gap-1.5 text-tm-faint">
@@ -826,9 +976,9 @@ export default function TripDetailContent({ id }: { id: string }) {
               </div>
 
               {/* Right: Edit + Share visible, everything else in the ⋯ menu */}
-              <div className="mt-3 flex shrink-0 items-center gap-2 md:mt-0">
+              <div className="hidden shrink-0 items-center gap-2 md:flex">
                 {canEdit && (
-                  <Button variant="outline" size="sm" className="tm-btn tm-btn-secondary h-8 md:h-9" onClick={() => setEditing(true)}>
+                  <Button variant="outline" size="sm" className="tm-btn tm-btn-secondary" onClick={() => setEditing(true)}>
                     <Pencil className="size-3.5" />
                     Edit
                   </Button>
@@ -836,242 +986,34 @@ export default function TripDetailContent({ id }: { id: string }) {
                 {/* Publishing a public link is an owner act — enableTripShare
                     rotates the token, silently revoking the owner's existing one. */}
                 {isOwner && (
-                  <Button variant="outline" size="sm" className="tm-btn tm-btn-secondary h-8 md:h-9" onClick={() => setShareOpen(true)}>
+                  <Button variant="outline" size="sm" className="tm-btn tm-btn-secondary" onClick={() => setShareOpen(true)}>
                     <Share2 className="size-3.5" />
                     Share
                   </Button>
                 )}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="tm-btn-icon p-0"
-                      aria-label="More actions"
-                    >
-                      {duplicating ? (
-                        <Loader2 className="size-4 animate-spin" />
-                      ) : (
-                        <MoreHorizontal className="size-4" />
-                      )}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-52">
-                    {/* Everything in this menu is owner-only. Duplicate forks
-                        the trip into the actor's account as an unrevocable
-                        copy; the PDF report embeds full vendor contact details;
-                        Delete cascades every child row. */}
-                    {isOwner && (
-                    <DropdownMenuItem
-                      disabled={duplicating}
-                      onClick={async () => {
-                        if (duplicating) return;
-                        setDuplicating(true);
-                        try {
-                          const res = await fetch(`/api/trips/${id}/duplicate`, { method: 'POST' });
-                          if (!res.ok) throw new Error();
-                          const newTrip = await res.json();
-                          showToast('Trip duplicated');
-                          router.push(detailHref('trips', newTrip.id));
-                        } catch {
-                          showToast('Failed to duplicate trip', 'error');
-                        } finally {
-                          setDuplicating(false);
-                        }
-                      }}
-                    >
-                      <Copy />
-                      Duplicate trip
-                    </DropdownMenuItem>
-                    )}
-                    {/* Export is owner-only — the PDF embeds full vendor contact
-                        details and the API enforces 'owner' — but it now works on
-                        BOTH platforms. Web navigates to the API URL and lets the
-                        browser download it; native fetches the bytes over the
-                        Bearer channel and hands them to the iOS share sheet (see
-                        lib/native/download.ts for why window.open cannot work
-                        inside the Capacitor shell). Print stays web-only:
-                        window.print() is a genuine no-op in WKWebView, and the
-                        share sheet already offers Print for the exported PDF. */}
-                    {isOwner && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuLabel className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                          Export
-                        </DropdownMenuLabel>
-                        <DropdownMenuItem
-                          disabled={exporting !== null}
-                          onSelect={(e) => {
-                            e.preventDefault();
-                            void runExport('ical');
-                          }}
-                        >
-                          <Download />
-                          {exporting === 'ical' ? 'Preparing…' : 'Add to calendar (.ics)'}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          disabled={exporting !== null}
-                          onSelect={(e) => {
-                            e.preventDefault();
-                            void runExport('report');
-                          }}
-                        >
-                          <FileDown />
-                          {exporting === 'report' ? 'Preparing…' : 'PDF report'}
-                        </DropdownMenuItem>
-                        {!isNativePlatform() && (
-                          <DropdownMenuItem onClick={() => window.print()}>
-                            <Printer />
-                            Print
-                          </DropdownMenuItem>
-                        )}
-                      </>
-                    )}
-                    {isOwner && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
-                          <Trash2 />
-                          Delete trip
-                        </DropdownMenuItem>
-                      </>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                {moreMenu}
               </div>
             </div>
 
-            {/* Trip progress indicator. Hidden on phones once the trip is
-                over — a full bar labelled "Completed" says nothing the status
-                pill in the header hasn't already said. */}
-            {!isCancelled && (
-              <div
-                className={`mt-4 border-t border-tm-divider pt-3.5 md:mt-5 md:pt-5 ${
-                  trip.status === 'COMPLETED' ? 'hidden md:block' : ''
-                }`}
-              >
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="tm-label-micro">
-                    Trip progress
-                    <span className="ml-1.5 font-semibold text-tm-accent-text md:hidden">
-                      {statusLabels[trip.status] ?? ''}
-                    </span>
-                  </span>
-                  {daysInfo && trip.status === 'IN_PROGRESS' && daysInfo.remaining > 0 && (
-                    <span className="text-[11px] text-tm-faint">
-                      {daysInfo.remaining} day{daysInfo.remaining !== 1 ? 's' : ''} remaining
-                    </span>
-                  )}
-                  {daysInfo && trip.status === 'PLANNED' && daysInfo.until > 0 && (
-                    <span className="text-[11px] text-tm-faint">
-                      Departs in {daysInfo.until} day{daysInfo.until !== 1 ? 's' : ''}
-                    </span>
-                  )}
-                </div>
-                <div
-                  className="h-[5px] w-full overflow-hidden rounded-full bg-tm-fill"
-                  role="progressbar"
-                  aria-valuenow={Math.round(tripProgress)}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                >
-                  <div
-                    className="h-full rounded-full"
-                    style={{ width: `${tripProgress}%`, background: 'linear-gradient(to right, #FBBF24, #F59E0B)' }}
-                  />
-                </div>
-                <div className="mt-2 hidden justify-between md:flex">
-                  {statusOrder.map((st, i) => {
-                    const passed = statusOrder.indexOf(trip.status) >= i;
-                    const current = trip.status === st;
-                    return (
-                      <span
-                        key={st}
-                        className={`text-[10px] ${
-                          current
-                            ? 'font-semibold text-tm-accent-text'
-                            : passed
-                              ? 'text-tm-muted'
-                              : 'text-tm-ghost'
-                        }`}
-                      >
-                        {statusLabels[st]}
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-            {isCancelled && (
-              <div className="mt-5 border-t border-tm-divider pt-5">
-                <div className="flex items-center gap-3 text-[12px] text-tm-cancel-text">
-                  <div className="h-[5px] w-full rounded-full" style={{ background: '#FEE2E2' }}>
-                    <div className="h-full w-full rounded-full" style={{ background: '#F87171' }} />
-                  </div>
-                  <span className="whitespace-nowrap font-medium">Cancelled</span>
-                </div>
-              </div>
-            )}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Trip overview: weather + mini-map, side-by-side on desktop */}
-      {!editing && (
-        <motion.div
-          variants={staggerItem}
-          transition={{ duration: 0.4, delay: 0.05 }}
-        >
-          <div className="mb-0 flex items-center justify-between md:mb-3">
-            <h2 className="tm-label-micro hidden md:block">Trip overview</h2>
-          </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {!isPastTrip && (
-              <TripWeatherWidget
-                latitude={trip.latitude}
-                longitude={trip.longitude}
-                destination={trip.destination}
-              />
-            )}
-            <TripMiniMap
-              latitude={trip.latitude}
-              longitude={trip.longitude}
-              destination={trip.destination}
-              stops={stops}
-              legs={routeLegs}
-            />
-          </div>
-          <div className="mt-4">
-            <TripStops
-              tripId={id}
-              tripDestination={trip.destination}
-              tripLatitude={trip.latitude}
-              tripLongitude={trip.longitude}
-              hideHomeDeparture={trip.hideHomeDeparture}
-              hideHomeReturn={trip.hideHomeReturn}
-              onRouteChange={(s, l) => {
-                setStops(s);
-                setRouteLegs(l);
-              }}
-            />
-          </div>
-        </motion.div>
-      )}
-
       {/* Tabs section */}
       <motion.div variants={staggerItem} transition={{ duration: 0.4, delay: 0.1 }}>
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <Tabs value={activeTab} onValueChange={(tab) => openTab(tab)}>
           <TabsList
             variant="line"
-            className="-mx-4 flex h-auto w-full justify-start gap-2 overflow-x-auto border-0 px-4 pb-1 md:mx-0 md:px-0"
+            className="-mx-4 flex !h-auto !w-[calc(100%+2rem)] justify-start gap-1 overflow-x-auto border-0 px-4 py-1 [scrollbar-width:none] md:mx-0 md:!w-full md:px-0"
           >
             {tabConfig.map(({ value, label, icon: Icon }) => (
               <TabsTrigger
                 key={value}
                 value={value}
-                className="tm-pill h-9 flex-shrink-0 after:hidden data-[state=active]:!border-tm-action data-[state=active]:!bg-tm-action data-[state=active]:!text-white"
+                ref={value === activeTab ? scrollTabIntoView : undefined}
+                className="tm-pill h-10 !rounded-full px-3.5 flex-shrink-0 md:px-4 after:hidden data-[state=active]:!border-tm-action data-[state=active]:!bg-tm-action data-[state=active]:!text-white"
               >
-                <Icon className="size-4" />
+                <Icon className="hidden size-4 md:block" />
                 <span>{label}</span>
               </TabsTrigger>
             ))}
@@ -1086,6 +1028,45 @@ export default function TripDetailContent({ id }: { id: string }) {
               exit="exit"
               transition={{ duration: 0.2, ease: 'easeInOut' }}
             >
+              <TabsContent value="overview" className="mt-5">
+                {readiness && (
+                  <div className="mb-4">
+                    <TripReadiness tripId={id} steps={readiness} onStart={startStep} />
+                  </div>
+                )}
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {!isPastTrip && trip.latitude != null && (
+                    <TripWeatherWidget
+                      latitude={trip.latitude}
+                      longitude={trip.longitude}
+                    />
+                  )}
+                  {(trip.latitude != null || stops.length > 0) && (
+                  <TripMiniMap
+                    latitude={trip.latitude}
+                    longitude={trip.longitude}
+                    destination={trip.destination}
+                    stops={stops}
+                    legs={routeLegs}
+                  />
+                  )}
+                </div>
+                <div className="mt-4">
+                  <TripStops
+                    tripId={id}
+                    tripDestination={trip.destination}
+                    tripLatitude={trip.latitude}
+                    tripLongitude={trip.longitude}
+                    hideHomeDeparture={trip.hideHomeDeparture}
+                    hideHomeReturn={trip.hideHomeReturn}
+                    onRouteChange={(s, l) => {
+                      setStops(s);
+                      setRouteLegs(l);
+                    }}
+                  />
+                </div>
+              </TabsContent>
+
               <TabsContent value="itinerary" className="mt-5">
                 <div className="tm-card p-6">
                   {tabErrors.itinerary ? (
@@ -1099,6 +1080,7 @@ export default function TripDetailContent({ id }: { id: string }) {
                       tripEndDate={trip.endDate}
                       vendors={allVendors}
                       clients={allClients}
+                      startOpen={startWith === 'plans'}
                     />
                   )}
                 </div>
@@ -1192,7 +1174,7 @@ export default function TripDetailContent({ id }: { id: string }) {
 
               <TabsContent value="bookings" className="mt-5">
                 <div className="tm-card p-6">
-                  <TripBookings tripId={id} tripStartDate={trip.startDate} tripEndDate={trip.endDate} />
+                  <TripBookings tripId={id} tripStartDate={trip.startDate} startWith={startWith === 'transport' ? 'FLIGHT' : startWith === 'stay' ? 'HOTEL' : null} />
                 </div>
               </TabsContent>
 
@@ -1384,22 +1366,6 @@ export default function TripDetailContent({ id }: { id: string }) {
       </Dialog>
 
       {/* Mobile action footer — replaces the tab bar on detail screens. */}
-      {!editing && (
-        <TMActionFooter>
-          {canEdit && (
-            <button type="button" className="tm-btn tm-btn-secondary h-11 flex-1" onClick={() => setEditing(true)}>
-              Edit
-            </button>
-          )}
-          <button
-            type="button"
-            className="tm-btn tm-btn-primary h-11 flex-[2]"
-            onClick={() => setActiveTab('checklist')}
-          >
-            Checklist
-          </button>
-        </TMActionFooter>
-      )}
       </motion.div>
     </TMPageShell>
   );

@@ -56,8 +56,9 @@ export function DateRangePicker({
   }, []);
 
   const handleOpenChange = (next: boolean) => {
-    // Block close while a partial range is in progress (start picked, no end).
-    if (!next && range?.from && (!range?.to || range.to.getTime() === range.from.getTime())) return;
+    // Closing on a lone start date means a one-day range. This used to refuse to
+    // close, which left a day trip or a single-day plan stuck in the calendar.
+    if (!next && startDate && !endDate) onEndDateChange(startDate);
     // Snap the calendar to the relevant month when opening — handled in the
     // event handler instead of an effect to avoid set-state-in-effect.
     if (next) {
@@ -94,9 +95,11 @@ export function DateRangePicker({
   }
 
   const label = startDate && endDate
-    ? `${formatDateDisplay(startDate)} – ${formatDateDisplay(endDate)}`
+    ? startDate === endDate
+      ? formatDateDisplay(startDate)
+      : `${formatDateDisplay(startDate)} – ${formatDateDisplay(endDate)}`
     : startDate
-      ? `${formatDateDisplay(startDate)} – ...`
+      ? formatDateDisplay(startDate)
       : 'Select dates';
 
   return (
@@ -121,6 +124,16 @@ export function DateRangePicker({
           onMonthChange={setViewMonth}
           disabled={disabled.length > 0 ? disabled : undefined}
         />
+        {startDate && (
+          <div className="flex items-center justify-between gap-3 border-t border-tm-divider px-4 py-3">
+            <span className="text-[13px] text-tm-muted">
+              {!endDate || endDate === startDate ? 'One day, or pick an end date' : label}
+            </span>
+            <Button size="sm" type="button" onClick={() => handleOpenChange(false)}>
+              Done
+            </Button>
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );

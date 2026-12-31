@@ -8,16 +8,13 @@ import {
   CloudRain,
   CloudSnow,
   CloudLightning,
-  MapPinOff,
   RefreshCw,
-  AlertCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface TripWeatherWidgetProps {
   latitude: number | null;
   longitude: number | null;
-  destination?: string | null;
 }
 
 interface WeatherData {
@@ -69,7 +66,6 @@ function formatWeekday(isoDate: string): string {
 export function TripWeatherWidget({
   latitude,
   longitude,
-  destination,
 }: TripWeatherWidgetProps) {
   const [data, setData] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(false);
@@ -99,32 +95,12 @@ export function TripWeatherWidget({
     fetchWeather();
   }, [fetchWeather]);
 
-  // Empty state — no coordinates.
-  if (!hasCoords) {
-    return (
-      <div className="h-full rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50 to-indigo-50 p-6 shadow-sm">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-sky-700">
-            Weather
-          </h3>
-        </div>
-        <div className="flex flex-col items-center justify-center gap-2 py-6 text-center">
-          <MapPinOff className="size-8 text-sky-300" />
-          <p className="text-sm text-slate-500">
-            No location set
-          </p>
-          <p className="text-xs text-slate-400">
-            Add coordinates to see the forecast
-          </p>
-        </div>
-      </div>
-    );
-  }
+  if (!hasCoords) return null;
 
   // Loading state.
   if (loading && !data) {
     return (
-      <div className="h-full rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50 to-indigo-50 p-6 shadow-sm">
+      <div className="h-full tm-card p-6 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-semibold uppercase tracking-wider text-sky-700">
             Weather
@@ -151,28 +127,14 @@ export function TripWeatherWidget({
     );
   }
 
-  // Error state.
   if (error && !data) {
     return (
-      <div className="h-full rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50 to-indigo-50 p-6 shadow-sm">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-sky-700">
-            Weather
-          </h3>
-        </div>
-        <div className="flex flex-col items-center justify-center gap-3 py-6 text-center">
-          <AlertCircle className="size-6 text-red-400" />
-          <p className="text-sm text-slate-600">Couldn&apos;t load forecast</p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchWeather}
-            className="gap-1.5 border-sky-200 text-sky-700 hover:bg-sky-100"
-          >
-            <RefreshCw className="size-3.5" />
-            Retry
-          </Button>
-        </div>
+      <div className="flex items-center justify-between gap-3 self-start tm-card px-4 py-3">
+        <p className="text-[13px] text-tm-muted">Couldn&apos;t load the forecast</p>
+        <Button variant="outline" size="sm" onClick={fetchWeather} className="gap-1.5">
+          <RefreshCw className="size-3.5" />
+          Retry
+        </Button>
       </div>
     );
   }
@@ -191,16 +153,11 @@ export function TripWeatherWidget({
   }));
 
   return (
-    <div className="h-full rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50 to-indigo-50 p-4 shadow-sm md:p-6">
+    <div className="h-full tm-card p-4 shadow-sm md:p-6">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-sm font-semibold uppercase tracking-wider text-sky-700">
           Weather
         </h3>
-        {destination && (
-          <span className="truncate text-xs text-slate-500" title={destination}>
-            {destination}
-          </span>
-        )}
       </div>
 
       {/* Current conditions */}

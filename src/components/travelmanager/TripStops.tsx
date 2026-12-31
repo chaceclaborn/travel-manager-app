@@ -492,7 +492,7 @@ export function TripStops({
     m >= 100 ? Math.round(m).toLocaleString() : m.toFixed(m >= 10 ? 0 : 1);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
+    <div className="tm-card p-5">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-600">
           Route

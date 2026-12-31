@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Search } from 'lucide-react';
 
 /**
  * Page scaffolding shared by every route.
@@ -54,6 +54,8 @@ export function TMScreenHeader({
    * cram the desktop cluster in here — pick the one action that matters.
    */
   mobileAction,
+  /** Adds app-wide search to the phone header; desktop has it in the top bar. */
+  mobileSearch = false,
   /** 28px for the dashboard greeting, 24px everywhere else. */
   titleSize = 24,
 }: {
@@ -62,6 +64,7 @@ export function TMScreenHeader({
   eyebrow?: React.ReactNode;
   actions?: React.ReactNode;
   mobileAction?: React.ReactNode;
+  mobileSearch?: boolean;
   titleSize?: number;
 }) {
   return (
@@ -72,12 +75,22 @@ export function TMScreenHeader({
           height on every screen for the whole session — and on a Dynamic
           Island phone the 59px inset has already spent the budget. */}
       <header
-        className="tm-sticky-header -mx-4 flex items-center justify-between gap-3 border-b border-[rgba(226,232,240,0.8)] px-5 pb-2.5 md:hidden"
+        className="tm-sticky-header -mx-4 flex items-center justify-between gap-3 border-b border-white/70 px-5 pb-2.5 md:hidden"
         style={{ paddingTop: 'calc(var(--safe-area-top) + 8px)' }}
       >
         <h1 className="min-w-0 flex-1 truncate text-[22px] font-semibold tracking-[-0.025em] text-tm-ink">
           {title}
         </h1>
+        {mobileSearch && (
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('tm-open-search'))}
+            className="tm-btn-icon"
+            aria-label="Search everything"
+          >
+            <Search className="size-4" aria-hidden="true" />
+          </button>
+        )}
         {mobileAction && <div className="shrink-0">{mobileAction}</div>}
       </header>
 
@@ -123,11 +136,11 @@ export function TMBackRow({
 }) {
   return (
     <header
-      className="tm-sticky-header -mx-4 flex items-center justify-between gap-3 border-b border-[rgba(226,232,240,0.8)] px-5 pb-3 md:static md:mx-0 md:border-0 md:px-0 md:pb-0 md:pt-8 md:shadow-none"
+      className="tm-sticky-header -mx-4 flex items-center justify-between gap-3 border-b border-white/70 px-5 pb-3 md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:pb-0 md:pt-8 md:shadow-none md:backdrop-blur-none"
       style={{ paddingTop: 'calc(var(--safe-area-top) + 8px)' }}
     >
       <div className="flex min-w-0 items-center gap-2.5">
-        <Link href={href} className="tm-btn-icon size-8 md:hidden" aria-label={`Back to ${section}`}>
+        <Link href={href} className="tm-btn-icon md:hidden" aria-label={`Back to ${section}`}>
           <ChevronLeft className="size-4" aria-hidden="true" />
         </Link>
         <span className="truncate text-[13px] font-medium text-tm-muted md:hidden">{section}</span>

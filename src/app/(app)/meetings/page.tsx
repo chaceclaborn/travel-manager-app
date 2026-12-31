@@ -893,6 +893,7 @@ export default function MeetingsPage() {
         </motion.form>
       )}
 
+      {meetings.length > 0 && (
       <div className="relative w-full sm:max-w-[420px]">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-tm-subtle" aria-hidden="true" />
         <input
@@ -903,6 +904,7 @@ export default function MeetingsPage() {
           className="tm-input pl-[34px]"
         />
       </div>
+      )}
 
       <div className="pt-5">
         {filtered.length === 0 ? (

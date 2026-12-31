@@ -30,7 +30,8 @@ interface Booking {
 interface TripBookingsProps {
   tripId: string;
   tripStartDate?: string | null;
-  tripEndDate?: string | null;
+  /** Open the add form straight away on this type (from the readiness list). */
+  startWith?: BookingType | null;
 }
 
 const cardVariants = {
@@ -51,7 +52,7 @@ function BookingCard({ booking, onDelete, onEdit, index }: { booking: Booking; o
       variants={cardVariants}
       initial="hidden"
       animate="visible"
-      className={`rounded-lg border border-slate-100 bg-white p-4 shadow-sm transition-all duration-200 ${config.borderAccent} hover:-translate-y-0.5 hover:shadow-md`}
+      className={`rounded-[18px] border border-white bg-white/70 p-4 shadow-tm-card transition-all duration-200 ${config.borderAccent} hover:-translate-y-0.5 hover:shadow-md`}
     >
       <div className="mb-3 flex items-start justify-between">
         <div className="flex items-center gap-2.5">
@@ -228,16 +229,16 @@ function BookingCard({ booking, onDelete, onEdit, index }: { booking: Booking; o
   );
 }
 
-export function TripBookings({ tripId, tripStartDate, tripEndDate }: TripBookingsProps) {
+export function TripBookings({ tripId, tripStartDate, startWith = null }: TripBookingsProps) {
   const { showToast } = useTMToast();
 
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(startWith !== null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [form, setForm] = useState(emptyBookingForm);
+  const [form, setForm] = useState({ ...emptyBookingForm, type: startWith ?? emptyBookingForm.type });
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -373,7 +374,7 @@ export function TripBookings({ tripId, tripStartDate, tripEndDate }: TripBooking
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-lg border border-amber-200 bg-amber-50/50 p-4"
+          className="space-y-4 rounded-[18px] border border-white bg-white/60 p-4"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -465,8 +466,9 @@ export function TripBookings({ tripId, tripStartDate, tripEndDate }: TripBooking
                       const time = form.startDateTime?.split('T')[1] || '';
                       updateForm('startDateTime', time ? `${d}T${time}` : d);
                     }}
-                    minDate={tripStartDate?.split('T')[0]}
-                    maxDate={tripEndDate?.split('T')[0]}
+                    // Not limited to the trip dates: overnight flights leave
+                    // the day before, and hotels can outlast the trip.
+                    defaultMonth={tripStartDate?.split('T')[0]}
                   />
                 </div>
                 {!dateOnly && (
@@ -492,9 +494,8 @@ export function TripBookings({ tripId, tripStartDate, tripEndDate }: TripBooking
                       const time = form.endDateTime?.split('T')[1] || '';
                       updateForm('endDateTime', time ? `${d}T${time}` : d);
                     }}
-                    minDate={form.startDateTime?.split('T')[0] || tripStartDate?.split('T')[0]}
-                    maxDate={tripEndDate?.split('T')[0]}
-                    defaultMonth={form.startDateTime?.split('T')[0]}
+                    minDate={form.startDateTime?.split('T')[0]}
+                    defaultMonth={form.startDateTime?.split('T')[0] || tripStartDate?.split('T')[0]}
                   />
                 </div>
                 {!dateOnly && (

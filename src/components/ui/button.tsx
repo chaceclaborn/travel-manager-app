@@ -8,7 +8,7 @@ const buttonVariants = cva(
   // Base geometry matches the design system's button: 9px radius, 13px/500
   // label, no transform on hover. `transition-colors` (not `transition-all`)
   // keeps the hover from animating size or shadow.
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[9px] text-[13px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-[15px] shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-tm-accent/40 aria-invalid:border-tm-danger-border",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-[13px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-[15px] shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-tm-accent/40 aria-invalid:border-tm-danger-border",
   {
     variants: {
       variant: {
@@ -28,13 +28,13 @@ const buttonVariants = cva(
         link: "text-tm-accent-text underline-offset-4 hover:text-tm-accent-text-hover hover:underline",
       },
       size: {
-        default: "h-9 px-4 has-[>svg]:px-3.5",
-        xs: "h-7 gap-1 rounded-[7px] px-2 text-[11px] has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1.5 rounded-[8px] px-3 text-[12px] has-[>svg]:px-2.5",
+        default: "h-10 px-4 has-[>svg]:px-3.5",
+        xs: "h-7 gap-1 px-2.5 text-[11px] has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-8 gap-1.5 px-3.5 text-[12px] has-[>svg]:px-2.5",
         lg: "h-10 px-6 has-[>svg]:px-4",
         icon: "size-9",
-        "icon-xs": "size-7 rounded-[7px] [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8 rounded-[8px]",
+        "icon-xs": "size-7 [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm": "size-8",
         "icon-lg": "size-10",
       },
     },

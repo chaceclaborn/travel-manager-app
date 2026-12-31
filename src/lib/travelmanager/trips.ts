@@ -443,6 +443,20 @@ export async function deleteItineraryItem(id: string, userId: string) {
   return prisma.itineraryItem.delete({ where: { id } });
 }
 
+/**
+ * Trips still to come or under way.
+ *
+ * Dates are stored as UTC midnight, so comparing startDate with the current
+ * instant dropped a trip from the dashboard on the morning it began. The
+ * cutoff is the date 12 hours ago, which keeps a trip's last day visible
+ * through the evening in the Americas.
+ */
+function notOver(): Prisma.TripWhereInput {
+  const cutoff = new Date(Date.now() - 12 * 60 * 60 * 1000);
+  cutoff.setUTCHours(0, 0, 0, 0);
+  return { OR: [{ endDate: { gte: cutoff } }, { endDate: null, startDate: { gte: cutoff } }] };
+}
+
 export async function getDashboardStats(userId: string) {
   const tripWhere: Prisma.TripWhereInput = await tripScopeWhere(userId);
   // Bookings now carry an *author*, not an owner, so a booking this user added
@@ -455,7 +469,7 @@ export async function getDashboardStats(userId: string) {
 
   const [totalTrips, upcomingTrips, totalVendors, totalClients, totalMeetings, totalBookings, pendingCommissions] = await Promise.all([
     prisma.trip.count({ where: tripWhere }),
-    prisma.trip.count({ where: { ...tripWhere, startDate: { gte: new Date() }, status: { in: ['PLANNED', 'IN_PROGRESS'] } } }),
+    prisma.trip.count({ where: { AND: [tripWhere, { ...notOver(), status: { in: ['PLANNED', 'IN_PROGRESS'] } }] } }),
     prisma.vendor.count({ where: { userId } }),
     prisma.client.count({ where: { userId } }),
     prisma.meeting.count({ where: { userId } }),
@@ -483,7 +497,7 @@ export async function getDashboardStats(userId: string) {
 export async function getUpcomingTrips(userId: string, limit = 5) {
   const where: Prisma.TripWhereInput = await tripScopeWhere(userId);
   const rows = await prisma.trip.findMany({
-    where: { ...where, startDate: { gte: new Date() }, status: { in: ['PLANNED', 'IN_PROGRESS'] } },
+    where: { AND: [where, { ...notOver(), status: { in: ['PLANNED', 'IN_PROGRESS'] } }] },
     // Checklists come along here (and only here) because the dashboard hero
     // shows "Checklist · 6 of 9" for the next trip. Loading them for every
     // trip list would be waste; loading them lazily would make the hero pop in.

@@ -23,7 +23,9 @@ export interface NavItemDef {
   /** Whether the user is allowed to hide this item from the sidebar. */
   toggleable: boolean;
   /** One-liner shown next to the toggle in Settings. */
-  description?: string;
+  /** Sidebar heading. Business tools sit under their own, so a personal
+   *  traveller isn't asked to read past them to find a trip. */
+  group?: 'Plan' | 'Work';
 }
 
 // Single source of truth for the main sidebar navigation. Both TMSidebar and
@@ -31,15 +33,15 @@ export interface NavItemDef {
 // drift out of sync. Dashboard is intentionally NOT toggleable — it's the
 // home anchor and hiding it would strand the user.
 export const NAV_ITEMS: NavItemDef[] = [
-  { key: 'dashboard', href: '/', label: 'Dashboard', icon: LayoutDashboard, shortcut: 'G D', track: 'nav:dashboard', toggleable: false, description: 'Your home overview (always shown)' },
-  { key: 'trips', href: '/trips', label: 'Trips', icon: MapPin, shortcut: 'G T', track: 'nav:trips', toggleable: true, description: 'Plan and track your trips' },
-  { key: 'bookings', href: '/bookings', label: 'Bookings', icon: Plane, shortcut: 'G B', track: 'nav:bookings', toggleable: true, description: 'Flights, hotels, and reservations' },
-  { key: 'meetings', href: '/meetings', label: 'Meetings', icon: Users, shortcut: 'G E', track: 'nav:meetings', toggleable: true, description: 'Scheduled meetings' },
-  { key: 'vendors', href: '/vendors', label: 'Vendors', icon: Building2, shortcut: 'G V', track: 'nav:vendors', toggleable: true, description: 'Suppliers and service providers' },
-  { key: 'clients', href: '/clients', label: 'Clients', icon: Users, shortcut: 'G C', track: 'nav:clients', toggleable: true, description: 'People and companies you travel for' },
-  { key: 'friends', href: '/friends', label: 'Friends', icon: HeartHandshake, shortcut: 'G F', track: 'nav:friends', toggleable: true, description: 'People you travel with' },
-  { key: 'analytics', href: '/analytics', label: 'Analytics', icon: BarChart3, shortcut: 'G A', track: 'nav:analytics', toggleable: true, description: 'Spending and travel insights' },
-  { key: 'map', href: '/map', label: 'Map', icon: Globe, shortcut: 'G M', track: 'nav:map', toggleable: true, description: 'Global map of every place you\'ve been' },
+  { key: 'dashboard', href: '/', label: 'Home', icon: LayoutDashboard, shortcut: 'G D', track: 'nav:dashboard', toggleable: false },
+  { key: 'trips', href: '/trips', label: 'Trips', icon: MapPin, shortcut: 'G T', track: 'nav:trips', toggleable: true, group: 'Plan' },
+  { key: 'bookings', href: '/bookings', label: 'Bookings', icon: Plane, shortcut: 'G B', track: 'nav:bookings', toggleable: true, group: 'Plan' },
+  { key: 'map', href: '/map', label: 'Map', icon: Globe, shortcut: 'G M', track: 'nav:map', toggleable: true, group: 'Plan' },
+  { key: 'friends', href: '/friends', label: 'Friends', icon: HeartHandshake, shortcut: 'G F', track: 'nav:friends', toggleable: true, group: 'Plan' },
+  { key: 'analytics', href: '/analytics', label: 'Analytics', icon: BarChart3, shortcut: 'G A', track: 'nav:analytics', toggleable: true, group: 'Plan' },
+  { key: 'clients', href: '/clients', label: 'Clients', icon: Users, shortcut: 'G C', track: 'nav:clients', toggleable: true, group: 'Work' },
+  { key: 'vendors', href: '/vendors', label: 'Vendors', icon: Building2, shortcut: 'G V', track: 'nav:vendors', toggleable: true, group: 'Work' },
+  { key: 'meetings', href: '/meetings', label: 'Meetings', icon: Users, shortcut: 'G E', track: 'nav:meetings', toggleable: true, group: 'Work' },
 ];
 
 export const TOGGLEABLE_NAV_ITEMS = NAV_ITEMS.filter((i) => i.toggleable);
@@ -58,7 +60,7 @@ export const MOBILE_TAB_SLOTS = 3;
 /** Everything eligible for a tab slot: the nav minus the fixed Dashboard. */
 export const TABBABLE_NAV_ITEMS = NAV_ITEMS.filter((i) => i.key !== 'dashboard');
 
-const DEFAULT_TAB_KEYS = ['trips', 'bookings', 'clients'];
+const DEFAULT_TAB_KEYS = ['trips', 'bookings', 'map'];
 
 /**
  * Reduce arbitrary stored input to a usable tab set: known keys only, no
