@@ -176,9 +176,9 @@ export default function ClientsPage() {
         subtitle={
           loading
             ? undefined
-            : `${clients.length} ${clients.length === 1 ? 'client' : 'clients'}${
-                upcomingCount ? ` · ${upcomingCount} with upcoming travel` : ''
-              }`
+            : upcomingCount
+              ? `${upcomingCount} of ${clients.length} with upcoming travel`
+              : undefined
         }
         actions={
           <>
@@ -207,6 +207,7 @@ export default function ClientsPage() {
         }
       />
 
+      {(loading || clients.length > 0) && (
       <div className="flex flex-col gap-3 pt-4 sm:flex-row md:pt-6">
         <div className="relative w-full sm:max-w-[420px]">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-tm-subtle" aria-hidden="true" />
@@ -229,6 +230,7 @@ export default function ClientsPage() {
           </SelectContent>
         </Select>
       </div>
+      )}
 
       <div className="pt-5">
         {loading ? (

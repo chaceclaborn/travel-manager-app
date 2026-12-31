@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Search } from 'lucide-react';
 
 /**
  * Page scaffolding shared by every route.
@@ -54,6 +54,8 @@ export function TMScreenHeader({
    * cram the desktop cluster in here — pick the one action that matters.
    */
   mobileAction,
+  /** Adds app-wide search to the phone header; desktop has it in the top bar. */
+  mobileSearch = false,
   /** 28px for the dashboard greeting, 24px everywhere else. */
   titleSize = 24,
 }: {
@@ -62,6 +64,7 @@ export function TMScreenHeader({
   eyebrow?: React.ReactNode;
   actions?: React.ReactNode;
   mobileAction?: React.ReactNode;
+  mobileSearch?: boolean;
   titleSize?: number;
 }) {
   return (
@@ -78,6 +81,16 @@ export function TMScreenHeader({
         <h1 className="min-w-0 flex-1 truncate text-[22px] font-semibold tracking-[-0.025em] text-tm-ink">
           {title}
         </h1>
+        {mobileSearch && (
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('tm-open-search'))}
+            className="tm-btn-icon"
+            aria-label="Search everything"
+          >
+            <Search className="size-4" aria-hidden="true" />
+          </button>
+        )}
         {mobileAction && <div className="shrink-0">{mobileAction}</div>}
       </header>
 

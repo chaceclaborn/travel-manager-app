@@ -293,7 +293,7 @@ function TripsPageContent() {
           loading
             ? undefined
             : filtered.length === trips.length
-              ? `${trips.length} ${trips.length === 1 ? 'trip' : 'trips'}`
+              ? undefined
               : `${filtered.length} of ${trips.length} ${trips.length === 1 ? 'trip' : 'trips'}`
         }
         actions={
@@ -335,6 +335,7 @@ function TripsPageContent() {
           spent most of the screen before a single trip appeared. Mobile gets
           one horizontally scrolling row of pills instead (as the design
           specifies); the segmented control and dropdowns are desktop-only. */}
+      {(loading || trips.length > 0) && (
       <div className="flex flex-col gap-2.5 pt-3 md:flex-row md:flex-wrap md:items-center md:gap-3 md:pt-6">
         <div className="relative min-w-0 flex-1 md:min-w-[240px]">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-tm-subtle" aria-hidden="true" />
@@ -406,6 +407,7 @@ function TripsPageContent() {
         {/* Mobile: one scrolling row. Type first, then status — the two
             filters people actually reach for. Sort keeps its default
             (nearest first), which is the useful one on a phone. */}
+        {(trips.length > 3 || typeFilter !== 'ALL' || statusFilter !== 'ALL') && (
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 md:hidden">
           {TYPE_FILTERS.map(({ value, label }) => (
             <button
@@ -431,7 +433,9 @@ function TripsPageContent() {
             </button>
           ))}
         </div>
+        )}
       </div>
+      )}
 
       {/* Content area */}
       <div className="pt-4 md:pt-5">
@@ -450,7 +454,7 @@ function TripsPageContent() {
             {trips.length === 0 ? (
               <TMEmptyState
                 title="Plan your first trip"
-                description="Trips hold your itinerary, bookings, budget, and the people travelling with you."
+                description="Plans, bookings and people, all in one place."
                 actionLabel="New Trip"
                 actionHref="/trips/new"
                 icon={MapPin}

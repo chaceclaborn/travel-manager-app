@@ -476,7 +476,7 @@ export function TripForm({ initialData, onSubmit, isLoading }: TripFormProps) {
           >
             <span>
               <span className="block text-[14px] font-medium text-tm-ink">More options</span>
-              <span className="block text-[13px] text-tm-subtle">Transport, budget, people and notes. You can add these later.</span>
+              <span className="block text-[13px] text-tm-subtle">Transport, budget, people, notes</span>
             </span>
             <ChevronDown className={`size-4 shrink-0 text-tm-subtle transition-transform ${showMore ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>

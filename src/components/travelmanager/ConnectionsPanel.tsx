@@ -359,12 +359,6 @@ export function ConnectionsPanel() {
         </div>
       )}
 
-      {incoming.length === 0 && outgoing.length === 0 && accepted.length === 0 && (
-        <p className="text-sm text-slate-500">
-          Search for people by username to send your first friend request.
-        </p>
-      )}
-
       <TMDeleteDialog
         open={!!removeTarget}
         onClose={() => setRemoveTarget(null)}

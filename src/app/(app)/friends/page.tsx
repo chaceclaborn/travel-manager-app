@@ -92,7 +92,6 @@ export default function FriendsPage() {
     <TMPageShell width={1120}>
       <TMScreenHeader
         title="Friends"
-        subtitle={loading ? undefined : `People you travel with · ${friends.length}`}
         actions={
           <Link href="/friends/new" className="tm-btn tm-btn-primary">
             Add Friend
@@ -111,6 +110,7 @@ export default function FriendsPage() {
       </div>
 
       <div className="mt-6 border-t border-tm-divider pt-6">
+        {(loading || friends.length > 0) && (
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative w-full sm:max-w-[420px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-tm-subtle" aria-hidden="true" />
@@ -133,6 +133,7 @@ export default function FriendsPage() {
             </SelectContent>
           </Select>
         </div>
+        )}
 
         <div className="pt-5">
           {loading ? (

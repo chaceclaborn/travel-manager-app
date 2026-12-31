@@ -47,6 +47,12 @@ export default function TravelManagerLayout({
     window.addEventListener('tm-open-feedback', open);
     return () => window.removeEventListener('tm-open-feedback', open);
   }, []);
+  // Raised by the search button in the phone header.
+  useEffect(() => {
+    const open = () => setSearchOpen(true);
+    window.addEventListener('tm-open-search', open);
+    return () => window.removeEventListener('tm-open-search', open);
+  }, []);
   const [modKey, setModKey] = useState('⌘');
   const { binds: keybinds } = useKeybinds();
   const { isAdmin, checked: isAdminChecked } = useIsAdmin();

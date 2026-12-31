@@ -9,7 +9,6 @@ import { TMStatusBadge } from '@/components/travelmanager/TMStatusBadge';
 import {
   TMEmptyState,
   TMErrorState,
-  TMStatStripSkeleton,
   TMSkeleton,
 } from '@/components/travelmanager/TMEmptyState';
 import { TMCalendarPreview } from '@/components/travelmanager/TMCalendarPreview';
@@ -19,7 +18,7 @@ import { TripTemplateCard } from '@/components/travelmanager/TripTemplateCard';
 import { TRIP_TEMPLATES } from '@/lib/travelmanager/templates';
 import { statusPalette, tripCode } from '@/lib/travelmanager/design';
 import { tripPhase } from '@/lib/travelmanager/trip-progress';
-import { formatDate, formatDateRange, formatDateShort, toLocalDateString } from '@/lib/date-utils';
+import { formatDate, formatDateRange, toLocalDateString } from '@/lib/date-utils';
 import { useAuth } from '@/lib/travelmanager/useAuth';
 import type { TripWithRelations } from '@/lib/travelmanager/types';
 
@@ -74,7 +73,6 @@ function UpNextHero({ trip }: { trip: TripWithRelations }) {
         <div className="min-w-0 md:flex-1">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-tm-accent-hover">{underWay ? 'Happening now' : 'Up next'}</span>
-            <TMStatusBadge status={trip.status} variant="pill" className="!border-white/25 !bg-white/15 !text-white" />
           </div>
 
           <h2 className="mt-2.5 line-clamp-2 text-[24px] leading-tight font-semibold tracking-[-0.02em] md:text-[26px]">
@@ -132,11 +130,11 @@ function UpNextHero({ trip }: { trip: TripWithRelations }) {
 
 /* ----------------------------------------------------------------- lists */
 
-function UpcomingTrips({ trips }: { trips: TripWithRelations[] }) {
+function UpcomingTrips({ trips, title }: { trips: TripWithRelations[]; title: string }) {
   return (
     <TMCard>
       <TMCardHeader
-        title="Upcoming trips"
+        title={title}
         action={
           <Link href="/trips" className="text-[12px] font-medium text-tm-accent-text hover:text-tm-accent-text-hover">
             View all
@@ -146,7 +144,7 @@ function UpcomingTrips({ trips }: { trips: TripWithRelations[] }) {
       {trips.length === 0 ? (
         <TMEmptyState
           title="No upcoming trips"
-          description="Trips hold your itinerary, bookings, budget, and the people travelling with you."
+          description="Plans, bookings and people, all in one place."
           actionLabel="New Trip"
           actionHref="/trips/new"
           icon={MapPin}
@@ -160,8 +158,7 @@ function UpcomingTrips({ trips }: { trips: TripWithRelations[] }) {
                 href={detailHref('trips', trip.id)}
                 className="-mx-2 flex items-center gap-3 rounded-[10px] px-2 py-[11px] hover:bg-tm-wash"
               >
-                {/* The next trip's tile inverts — one anchor per list, not five. */}
-                <TMCodeTile code={tripCode(trip.destination, trip.title)} highlight={i === 0} />
+                <TMCodeTile code={tripCode(trip.destination, trip.title)} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-medium text-tm-ink">{trip.title}</p>
                   <p className="mt-0.5 truncate text-[12px] text-tm-subtle tm-nums">
@@ -223,15 +220,7 @@ function RecentActivity({ trips }: { trips: TripWithRelations[] }) {
     <TMCard>
       <TMCardHeader title="Recent activity" />
       <div className="mt-4">
-        {items.length === 0 ? (
-          <TMEmptyState
-            title="No recent activity"
-            description="Updates to your trips will appear here as they happen."
-            icon={CalendarDays}
-          />
-        ) : (
-          <TMTimeline items={items} />
-        )}
+        <TMTimeline items={items} />
       </div>
     </TMCard>
   );
@@ -245,7 +234,6 @@ function DashboardSkeleton() {
       <TMScreenHeader title="Loading…" />
       <div className="flex flex-col gap-6 pt-5 md:pt-7">
         <TMSkeleton className="h-[168px] w-full" style={{ borderRadius: 16 }} />
-        <TMStatStripSkeleton cells={5} />
         <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
           <TMSkeleton className="h-[420px] w-full" style={{ borderRadius: 14 }} />
           <div className="flex flex-col gap-5">
@@ -343,12 +331,14 @@ export default function TravelManagerDashboard() {
   const upcoming = data?.upcoming ?? [];
   const recent = data?.recent ?? [];
   const nextTrip = upcoming[0];
+  // The hero already shows the next trip, so the lists carry only what it doesn't.
+  const later = upcoming.slice(1);
+  const otherRecent = recent.filter((t) => !upcoming.some((u) => u.id === t.id));
 
   const hour = new Date().getHours();
   const firstName = user?.user_metadata?.full_name?.split(' ')[0] || '';
   const greeting =
     (hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening') + (firstName ? `, ${firstName}` : '');
-  const dateStr = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 
   // The starter templates are a first-run affordance, so they're gated on the
   // whole workspace being empty — not just on the trip count. Someone who has
@@ -362,28 +352,16 @@ export default function TravelManagerDashboard() {
     stats.totalMeetings === 0 &&
     stats.totalBookings === 0;
 
-  // Deltas are only shown where a real figure backs them — an invented
-  // "+3 this quarter" would be worse than a blank line.
+  // With no trips at all the templates already say what to do.
+  const showUpcoming = !isFirstRun && (later.length > 0 || !nextTrip);
+
   const cells: TMStat[] = [
-    { label: 'Total trips', value: stats.totalTrips, href: '/trips' },
-    {
-      label: 'Upcoming',
-      value: stats.upcomingTrips,
-      href: '/trips',
-      // Short form ("Jul 30", not "Jul 30, 2026") — the year pushes this past
-      // the cell width and truncates mid-word.
-      emphasis: !nextTrip?.startDate
-        ? undefined
-        : new Date(nextTrip.startDate) <= new Date()
-          ? 'one under way'
-          : `next ${formatDateShort(nextTrip.startDate)}`,
-    },
     { label: 'Clients', value: stats.totalClients, href: '/clients' },
     { label: 'Vendors', value: stats.totalVendors, href: '/vendors' },
     { label: 'Meetings', value: stats.totalMeetings, href: '/meetings' },
   // Most people never use the work side, so an empty Clients, Vendors or
   // Meetings count is noise rather than a prompt.
-  ].filter((c) => c.value !== 0 || c.href === '/trips');
+  ].filter((c) => c.value !== 0);
   if (stats.pendingCommissions > 0) {
     cells.push({
       label: 'Commissions',
@@ -401,7 +379,6 @@ export default function TravelManagerDashboard() {
   return (
     <TMPageShell width={1120}>
       <TMScreenHeader
-        eyebrow={dateStr}
         title={greeting}
         titleSize={28}
         actions={
@@ -419,6 +396,7 @@ export default function TravelManagerDashboard() {
             </Link>
           </>
         }
+        mobileSearch
         mobileAction={
           <Link href="/trips/new" className="tm-btn tm-btn-primary h-[34px] px-[13px]">
             <Plus className="size-3.5" aria-hidden="true" />
@@ -433,7 +411,7 @@ export default function TravelManagerDashboard() {
           <section className="tm-card p-5 md:p-6">
             <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-tm-ink">Get started with a template</h2>
             <p className="mt-1 text-[13px] text-tm-subtle">
-              Pick a template to create a sample trip with an itinerary and checklists.
+              Each one makes a sample trip you can edit.
             </p>
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               {TRIP_TEMPLATES.map((template) => (
@@ -452,7 +430,7 @@ export default function TravelManagerDashboard() {
 
         {nextTrip && <UpNextHero trip={nextTrip} />}
 
-        <TMStatStrip stats={cells} />
+        {cells.length > 0 && <TMStatStrip stats={cells} />}
 
         {meetingsError && (
           <div className="flex items-center gap-2 text-[12px] text-tm-accent-text">
@@ -469,7 +447,7 @@ export default function TravelManagerDashboard() {
           </div>
         )}
 
-        <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
+        <div className={`grid gap-5 ${showUpcoming || otherRecent.length > 0 ? 'lg:grid-cols-[1.45fr_1fr]' : ''}`}>
           {/* The calendar is desktop-only. On a phone it would be a 7-column
               grid of 40px cells — legible as a shape, useless as a calendar —
               so mobile leads with the upcoming list instead. */}
@@ -490,8 +468,10 @@ export default function TravelManagerDashboard() {
           </div>
 
           <div className="flex min-w-0 flex-col gap-5">
-            <UpcomingTrips trips={upcoming} />
-            <RecentActivity trips={recent} />
+            {showUpcoming && (
+              <UpcomingTrips trips={later} title={nextTrip ? 'After that' : 'Upcoming trips'} />
+            )}
+            {otherRecent.length > 0 && <RecentActivity trips={otherRecent} />}
           </div>
         </div>
       </div>

@@ -19,8 +19,8 @@ import { TMPageShell, TMScreenHeader } from '@/components/travelmanager/TMPageSh
  */
 
 const ACCOUNT_LINKS = [
-  { href: '/settings', label: 'Settings', sub: 'Profile, preferences, workspace', icon: Settings },
-  { href: '/support', label: 'Support', sub: 'Help and contact', icon: LifeBuoy },
+  { href: '/settings', label: 'Settings', icon: Settings },
+  { href: '/support', label: 'Support', icon: LifeBuoy },
 ];
 
 export default function MorePage() {
@@ -38,13 +38,13 @@ export default function MorePage() {
   const accountLinks = [
     ...ACCOUNT_LINKS,
     ...(adminChecked && isAdmin
-      ? [{ href: '/admin', label: 'Admin', sub: 'Usage, feedback, and diagnostics', icon: ShieldCheck }]
+      ? [{ href: '/admin', label: 'Admin', icon: ShieldCheck }]
       : []),
   ];
 
   return (
     <TMPageShell width={760}>
-      <TMScreenHeader title="More" subtitle="Everything else in your workspace" />
+      <TMScreenHeader title="More" mobileSearch />
 
       <div className="flex flex-col gap-4 pt-4 md:pt-6">
         {/* Account summary — the one row that isn't navigation. */}
@@ -70,16 +70,13 @@ export default function MorePage() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex min-h-[56px] items-center gap-3 px-4 py-3 hover:bg-tm-wash"
+                  className="flex min-h-[52px] items-center gap-3 px-4 py-2 hover:bg-tm-wash"
                   style={{ borderTop: i ? '1px solid var(--color-tm-divider)' : undefined }}
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-tm-fill">
                     <item.icon className="size-[17px] text-tm-label" aria-hidden="true" />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-medium text-tm-ink">{item.label}</span>
-                    <span className="block truncate text-[12px] text-tm-subtle">{item.description}</span>
-                  </span>
+                  <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-tm-ink">{item.label}</span>
                   <ChevronRight className="size-[15px] shrink-0 text-tm-ghost" aria-hidden="true" />
                 </Link>
               ))}
@@ -94,16 +91,13 @@ export default function MorePage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex min-h-[56px] items-center gap-3 px-4 py-3 hover:bg-tm-wash"
+                className="flex min-h-[52px] items-center gap-3 px-4 py-2 hover:bg-tm-wash"
                 style={{ borderTop: i ? '1px solid var(--color-tm-divider)' : undefined }}
               >
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-tm-fill">
                   <item.icon className="size-[17px] text-tm-label" aria-hidden="true" />
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-medium text-tm-ink">{item.label}</span>
-                  <span className="block truncate text-[12px] text-tm-subtle">{item.sub}</span>
-                </span>
+                <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-tm-ink">{item.label}</span>
                 <ChevronRight className="size-[15px] shrink-0 text-tm-ghost" aria-hidden="true" />
               </Link>
             ))}
@@ -114,7 +108,7 @@ export default function MorePage() {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event('tm-open-feedback'))}
-            className="flex min-h-[56px] w-full items-center gap-3 px-4 py-3 text-left hover:bg-tm-wash"
+            className="flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left hover:bg-tm-wash"
           >
             <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-tm-fill">
               <MessageSquarePlus className="size-[17px] text-tm-label" aria-hidden="true" />
@@ -125,7 +119,7 @@ export default function MorePage() {
           <button
             type="button"
             onClick={() => signOut()}
-            className="flex min-h-[56px] w-full items-center gap-3 border-t border-tm-divider px-4 py-3 text-left hover:bg-tm-danger-bg"
+            className="flex min-h-[52px] w-full items-center gap-3 border-t border-tm-divider px-4 py-2 text-left hover:bg-tm-danger-bg"
           >
             <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px]" style={{ background: '#FEF2F2' }}>
               <LogOut className="size-[17px] text-tm-danger" aria-hidden="true" />

@@ -19,7 +19,6 @@ import {
   Plane,
   Car,
   Briefcase,
-  TreePalm,
   HeartHandshake,
   Users,
   Paperclip,
@@ -97,14 +96,15 @@ import { isNativePlatform } from '@/lib/mobile-auth';
 import { WEB_ORIGIN } from '@/lib/travelmanager/native-fetch';
 import { removePhotosForTrip } from '@/lib/photos/store';
 
+// Most used first: on a phone only the first few fit without scrolling.
 const tabConfig = [
   { value: 'overview', label: 'Overview', icon: LayoutGrid },
   { value: 'itinerary', label: 'Itinerary', icon: Plane },
-  { value: 'people', label: 'People', icon: Users },
-  { value: 'attachments', label: 'Files', icon: Paperclip },
-  { value: 'expenses', label: 'Expenses', icon: Receipt },
   { value: 'bookings', label: 'Bookings', icon: BookOpen },
   { value: 'checklist', label: 'Checklist', icon: CheckSquare },
+  { value: 'expenses', label: 'Expenses', icon: Receipt },
+  { value: 'people', label: 'People', icon: Users },
+  { value: 'attachments', label: 'Files', icon: Paperclip },
   { value: 'journal', label: 'Journal', icon: BookText },
   { value: 'photos', label: 'Photos', icon: Images },
 ];
@@ -738,6 +738,107 @@ export default function TripDetailContent({ id }: { id: string }) {
     else openTab('bookings', key);
   };
 
+  // Shown in the phone's top bar and in the desktop header card.
+  const moreMenu = isOwner && (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          className="tm-btn-icon size-10 p-0"
+          aria-label="More actions"
+        >
+          {duplicating ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <MoreHorizontal className="size-4" />
+          )}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-52">
+        {/* Everything in this menu is owner-only. Duplicate forks
+            the trip into the actor's account as an unrevocable
+            copy; the PDF report embeds full vendor contact details;
+            Delete cascades every child row. */}
+        {isOwner && (
+        <DropdownMenuItem
+          disabled={duplicating}
+          onClick={async () => {
+            if (duplicating) return;
+            setDuplicating(true);
+            try {
+              const res = await fetch(`/api/trips/${id}/duplicate`, { method: 'POST' });
+              if (!res.ok) throw new Error();
+              const newTrip = await res.json();
+              showToast('Trip duplicated');
+              router.push(detailHref('trips', newTrip.id));
+            } catch {
+              showToast('Failed to duplicate trip', 'error');
+            } finally {
+              setDuplicating(false);
+            }
+          }}
+        >
+          <Copy />
+          Duplicate trip
+        </DropdownMenuItem>
+        )}
+        {/* Export is owner-only — the PDF embeds full vendor contact
+            details and the API enforces 'owner' — but it now works on
+            BOTH platforms. Web navigates to the API URL and lets the
+            browser download it; native fetches the bytes over the
+            Bearer channel and hands them to the iOS share sheet (see
+            lib/native/download.ts for why window.open cannot work
+            inside the Capacitor shell). Print stays web-only:
+            window.print() is a genuine no-op in WKWebView, and the
+            share sheet already offers Print for the exported PDF. */}
+        {isOwner && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="text-xs font-medium uppercase tracking-wider text-slate-400">
+              Export
+            </DropdownMenuLabel>
+            <DropdownMenuItem
+              disabled={exporting !== null}
+              onSelect={(e) => {
+                e.preventDefault();
+                void runExport('ical');
+              }}
+            >
+              <Download />
+              {exporting === 'ical' ? 'Preparing…' : 'Add to calendar (.ics)'}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={exporting !== null}
+              onSelect={(e) => {
+                e.preventDefault();
+                void runExport('report');
+              }}
+            >
+              <FileDown />
+              {exporting === 'report' ? 'Preparing…' : 'PDF report'}
+            </DropdownMenuItem>
+            {!isNativePlatform() && (
+              <DropdownMenuItem onClick={() => window.print()}>
+                <Printer />
+                Print
+              </DropdownMenuItem>
+            )}
+          </>
+        )}
+        {isOwner && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
+              <Trash2 />
+              Delete trip
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
   return (
     <TMPageShell width={1120}>
       <TMBackRow
@@ -745,9 +846,17 @@ export default function TripDetailContent({ id }: { id: string }) {
         section="Trips"
         action={
           canEdit ? (
-            <button type="button" onClick={() => setEditing(true)} className="tm-btn-icon" aria-label="Edit trip">
-              <Pencil className="size-4" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => setEditing(true)} className="tm-btn-icon" aria-label="Edit trip">
+                <Pencil className="size-4" />
+              </button>
+              {isOwner && (
+                <button type="button" onClick={() => setShareOpen(true)} className="tm-btn-icon" aria-label="Share trip">
+                  <Share2 className="size-4" />
+                </button>
+              )}
+              {moreMenu}
+            </div>
           ) : undefined
         }
       />
@@ -802,10 +911,11 @@ export default function TripDetailContent({ id }: { id: string }) {
                           {when}
                         </span>
                       )}
-                      <TMStatusBadge status={trip.status} variant="pill" />
-                      <TMChip icon={trip.tripType === 'WORK' ? Briefcase : TreePalm}>
-                        {trip.tripType === 'WORK' ? 'Work' : 'Personal'}
-                      </TMChip>
+                      {/* "In 5 days" already says it's planned. */}
+                      {(!when || !['PLANNED', 'IN_PROGRESS'].includes(trip.status)) && (
+                        <TMStatusBadge status={trip.status} variant="pill" />
+                      )}
+                      {isWorkTrip && <TMChip icon={Briefcase}>Work</TMChip>}
                     </div>
                   </div>
 
@@ -866,9 +976,9 @@ export default function TripDetailContent({ id }: { id: string }) {
               </div>
 
               {/* Right: Edit + Share visible, everything else in the ⋯ menu */}
-              <div className="flex shrink-0 items-center gap-2 pl-[52px] sm:pl-0">
+              <div className="hidden shrink-0 items-center gap-2 md:flex">
                 {canEdit && (
-                  <Button variant="outline" size="sm" className="tm-btn tm-btn-secondary hidden md:inline-flex" onClick={() => setEditing(true)}>
+                  <Button variant="outline" size="sm" className="tm-btn tm-btn-secondary" onClick={() => setEditing(true)}>
                     <Pencil className="size-3.5" />
                     Edit
                   </Button>
@@ -881,103 +991,7 @@ export default function TripDetailContent({ id }: { id: string }) {
                     Share
                   </Button>
                 )}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="tm-btn-icon p-0"
-                      aria-label="More actions"
-                    >
-                      {duplicating ? (
-                        <Loader2 className="size-4 animate-spin" />
-                      ) : (
-                        <MoreHorizontal className="size-4" />
-                      )}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-52">
-                    {/* Everything in this menu is owner-only. Duplicate forks
-                        the trip into the actor's account as an unrevocable
-                        copy; the PDF report embeds full vendor contact details;
-                        Delete cascades every child row. */}
-                    {isOwner && (
-                    <DropdownMenuItem
-                      disabled={duplicating}
-                      onClick={async () => {
-                        if (duplicating) return;
-                        setDuplicating(true);
-                        try {
-                          const res = await fetch(`/api/trips/${id}/duplicate`, { method: 'POST' });
-                          if (!res.ok) throw new Error();
-                          const newTrip = await res.json();
-                          showToast('Trip duplicated');
-                          router.push(detailHref('trips', newTrip.id));
-                        } catch {
-                          showToast('Failed to duplicate trip', 'error');
-                        } finally {
-                          setDuplicating(false);
-                        }
-                      }}
-                    >
-                      <Copy />
-                      Duplicate trip
-                    </DropdownMenuItem>
-                    )}
-                    {/* Export is owner-only — the PDF embeds full vendor contact
-                        details and the API enforces 'owner' — but it now works on
-                        BOTH platforms. Web navigates to the API URL and lets the
-                        browser download it; native fetches the bytes over the
-                        Bearer channel and hands them to the iOS share sheet (see
-                        lib/native/download.ts for why window.open cannot work
-                        inside the Capacitor shell). Print stays web-only:
-                        window.print() is a genuine no-op in WKWebView, and the
-                        share sheet already offers Print for the exported PDF. */}
-                    {isOwner && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuLabel className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                          Export
-                        </DropdownMenuLabel>
-                        <DropdownMenuItem
-                          disabled={exporting !== null}
-                          onSelect={(e) => {
-                            e.preventDefault();
-                            void runExport('ical');
-                          }}
-                        >
-                          <Download />
-                          {exporting === 'ical' ? 'Preparing…' : 'Add to calendar (.ics)'}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          disabled={exporting !== null}
-                          onSelect={(e) => {
-                            e.preventDefault();
-                            void runExport('report');
-                          }}
-                        >
-                          <FileDown />
-                          {exporting === 'report' ? 'Preparing…' : 'PDF report'}
-                        </DropdownMenuItem>
-                        {!isNativePlatform() && (
-                          <DropdownMenuItem onClick={() => window.print()}>
-                            <Printer />
-                            Print
-                          </DropdownMenuItem>
-                        )}
-                      </>
-                    )}
-                    {isOwner && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
-                          <Trash2 />
-                          Delete trip
-                        </DropdownMenuItem>
-                      </>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                {moreMenu}
               </div>
             </div>
 
@@ -997,9 +1011,9 @@ export default function TripDetailContent({ id }: { id: string }) {
                 key={value}
                 value={value}
                 ref={value === activeTab ? scrollTabIntoView : undefined}
-                className="tm-pill h-10 !rounded-full px-4 flex-shrink-0 after:hidden data-[state=active]:!border-tm-action data-[state=active]:!bg-tm-action data-[state=active]:!text-white"
+                className="tm-pill h-10 !rounded-full px-3.5 flex-shrink-0 md:px-4 after:hidden data-[state=active]:!border-tm-action data-[state=active]:!bg-tm-action data-[state=active]:!text-white"
               >
-                <Icon className="size-4" />
+                <Icon className="hidden size-4 md:block" />
                 <span>{label}</span>
               </TabsTrigger>
             ))}
@@ -1021,13 +1035,13 @@ export default function TripDetailContent({ id }: { id: string }) {
                   </div>
                 )}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {!isPastTrip && (
+                  {!isPastTrip && trip.latitude != null && (
                     <TripWeatherWidget
                       latitude={trip.latitude}
                       longitude={trip.longitude}
-                      destination={trip.destination}
                     />
                   )}
+                  {(trip.latitude != null || stops.length > 0) && (
                   <TripMiniMap
                     latitude={trip.latitude}
                     longitude={trip.longitude}
@@ -1035,6 +1049,7 @@ export default function TripDetailContent({ id }: { id: string }) {
                     stops={stops}
                     legs={routeLegs}
                   />
+                  )}
                 </div>
                 <div className="mt-4">
                   <TripStops

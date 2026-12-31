@@ -268,8 +268,7 @@ export default function MapPage() {
     <div className="flex flex-col h-full overflow-x-hidden">
       <div className="px-4 md:px-10">
         <TMScreenHeader
-          title="Where you travel"
-          subtitle={`${trips.length} ${trips.length === 1 ? 'trip' : 'trips'} · ${uniqueDestinations} ${uniqueDestinations === 1 ? 'city' : 'cities'}`}
+          title="Map"
         />
       </div>
 
@@ -281,7 +280,7 @@ export default function MapPage() {
           >
             <div className="flex shrink-0 items-center gap-2">
               <Home className="size-4 text-tm-accent-text" aria-hidden="true" />
-              <span className="text-[13px] font-medium text-tm-accent-text">Set your home location to see travel routes</span>
+              <span className="text-[13px] font-medium text-tm-accent-text">Add your home to see routes</span>
             </div>
             <div className="relative flex-1 max-w-sm">
               <input
@@ -289,7 +288,7 @@ export default function MapPage() {
                 value={homeQuery}
                 onChange={(e) => handleHomeInputChange(e.target.value)}
                 onFocus={() => { if (homeResults.length > 0) setHomeSearchOpen(true); }}
-                placeholder="Search your home city..."
+                placeholder="Home city"
                 className="tm-input pl-8"
                 autoComplete="off"
               />
@@ -323,7 +322,7 @@ export default function MapPage() {
         </div>
       )}
 
-      <div className="flex-1 flex flex-col lg:flex-row gap-4 p-4 min-h-0">
+      <div className="flex-1 flex flex-col lg:flex-row gap-4 px-4 py-4 min-h-0 md:px-10">
         <div className="relative isolate z-0 h-[50vmax] min-h-[280px] flex-1 overflow-hidden rounded-[14px] border border-tm-line shadow-tm-card md:h-[calc(100vh-14rem)]">
           {loading ? (
             <div className="absolute inset-0 flex items-center justify-center bg-tm-canvas">
@@ -339,8 +338,8 @@ export default function MapPage() {
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[1000]">
                   <div className="text-center text-slate-500">
                     <GlobeIcon className="size-10 mx-auto mb-2 opacity-40" />
-                    <p className="text-sm">No geocoded trips yet</p>
-                    <p className="text-xs mt-1 opacity-60">Add destinations to your trips to see them on the map</p>
+                    <p className="text-sm">Nothing on the map yet</p>
+                    <p className="text-xs mt-1 opacity-60">Add a destination to a trip to see it here</p>
                   </div>
                 </div>
               )}
@@ -349,37 +348,34 @@ export default function MapPage() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 lg:w-72 lg:flex lg:flex-col gap-3">
-          <div className="flex-1 tm-card p-4">
+          <div className="tm-card p-4">
             <div className="flex items-center gap-2 text-slate-500 mb-1">
               <MapPin className="size-4" />
               <span className="tm-label-upper">Destinations</span>
             </div>
             <div className="text-[26px] font-semibold tracking-[-0.02em] tm-nums text-tm-ink">{uniqueDestinations}</div>
-            <p className="mt-1 text-[12px] text-tm-subtle">Unique locations</p>
           </div>
 
-          <div className="flex-1 tm-card p-4">
+          <div className="tm-card p-4">
             <div className="flex items-center gap-2 text-slate-500 mb-1">
               <GlobeIcon className="size-4" />
               <span className="tm-label-upper">Completed</span>
             </div>
             <div className="text-[26px] font-semibold tracking-[-0.02em] tm-nums text-tm-ink">{completedTrips}</div>
-            <p className="mt-1 text-[12px] text-tm-subtle">Trips completed</p>
           </div>
 
-          <div className="flex-1 tm-card p-4">
+          <div className="tm-card p-4">
             <div className="flex items-center gap-2 text-slate-500 mb-1">
               <Plane className="size-4" />
               <span className="tm-label-upper">Travelled</span>
             </div>
             <div className="text-[26px] font-semibold tracking-[-0.02em] tm-nums text-tm-ink">
-              {formatDistance(travelledDistance)}
+              {formatDistance(travelledDistance)} <span className="text-[13px] font-medium tracking-normal text-tm-subtle">mi</span>
             </div>
-            <p className="mt-1 text-[12px] text-tm-subtle">Miles completed</p>
           </div>
 
           {(modeMiles.flown > 0 || modeMiles.ground > 0) && (
-            <div className="flex-1 tm-card p-4">
+            <div className="tm-card p-4">
               <p className="tm-label-upper mb-2">By mode</p>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -404,19 +400,19 @@ export default function MapPage() {
             </div>
           )}
 
-          <div className="flex-1 tm-card p-4">
+          <div className="tm-card p-4">
             <div className="flex items-center gap-2 text-slate-500 mb-1">
               <Route className="size-4" />
               <span className="tm-label-upper">Planned</span>
             </div>
             <div className="text-[26px] font-semibold tracking-[-0.02em] tm-nums text-tm-ink">
-              {formatDistance(plannedDistance)}
+              {formatDistance(plannedDistance)} <span className="text-[13px] font-medium tracking-normal text-tm-subtle">mi</span>
             </div>
-            <p className="mt-1 text-[12px] text-tm-subtle">Total miles planned</p>
           </div>
 
-          <div className="col-span-2 sm:col-span-4 lg:col-span-1 tm-card p-4">
-            <p className="tm-label-upper mb-2">Markers</p>
+          <details className="col-span-2 sm:col-span-4 lg:col-span-1 tm-card p-4">
+            <summary className="cursor-pointer text-[13px] font-medium text-tm-body">Map key</summary>
+            <p className="tm-label-upper mb-2 mt-3">Markers</p>
             <div className="space-y-1.5">
               {[
                 { label: 'Planned', color: '#f59e0b' },
@@ -464,7 +460,7 @@ export default function MapPage() {
                 </div>
               </>
             )}
-          </div>
+          </details>
         </div>
       </div>
     </div>
